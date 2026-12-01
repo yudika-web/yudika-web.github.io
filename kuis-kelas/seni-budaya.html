@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Ringkasan materi Seni Budaya kelas 6 SD dan kuis interaktif untuk persiapan ulangan.">
+<title>Seni Budaya Ringkasan Materi dan Kuis | Kuis Kelas</title>
+<style>
+:root{
+  --ink:#243047; --muted:#64748b; --paper:#f5f7fb; --white:#fff;
+  --purple:#6558c9; --purple2:#eeeaff; --teal:#168b83; --teal2:#e6f7f4;
+  --gold:#f2b544; --line:#e4e8f0; --red:#c34d58; --green:#16835d;
+  --shadow:0 12px 32px rgba(34,48,71,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.62}
+header{background:linear-gradient(125deg,#4d46a8,#756bd8 58%,#28a69b);color:#fff;padding:34px 20px 28px}
+.hero{max-width:1050px;margin:auto}
+.back-link{display:inline-block;color:#fff;font-weight:700;margin-bottom:12px}
+.eyebrow{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;opacity:.85}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.15;margin:8px 0 12px}
+header p{max-width:720px;margin:0;color:#f1efff}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.hero-tags span{background:#ffffff22;border:1px solid #ffffff55;padding:5px 11px;border-radius:999px;font-size:.82rem}
+main{max-width:1050px;margin:24px auto 70px;padding:0 16px}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;align-items:start}
+nav{position:sticky;top:14px;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+nav strong{display:block;margin:0 0 10px}
+nav a{display:block;text-decoration:none;color:#4b5870;padding:8px 10px;border-radius:9px;font-size:.91rem}
+nav a:hover{background:var(--purple2);color:var(--purple)}
+.content{min-width:0}
+.intro,.lesson,.final-card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.intro{border-left:5px solid var(--gold)}
+h2{font-size:1.35rem;line-height:1.3;margin:0 0 12px}
+h3{font-size:1.05rem;margin:18px 0 7px;color:#3d438f}
+p{margin:7px 0 11px}
+ul,ol{padding-left:22px;margin:7px 0 12px}
+li{margin:4px 0}
+.small{font-size:.9rem;color:var(--muted)}
+.callout{padding:12px 14px;border-radius:12px;background:var(--teal2);border-left:4px solid var(--teal);margin:12px 0}
+.note{padding:12px 14px;border-radius:12px;background:#fff7e5;border-left:4px solid var(--gold);margin:12px 0}
+.pill{display:inline-block;background:var(--purple2);color:#5045ad;padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:800;margin-bottom:9px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mini{background:#f8f9fd;border:1px solid var(--line);padding:12px 14px;border-radius:13px}
+.mini b{display:block;color:#41468f;margin-bottom:3px}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#f0efff;color:#45418e}
+.quiz{margin-top:18px;padding:17px;background:#f8f9ff;border:1px solid #dedcf8;border-radius:15px}
+.quiz h3{margin:0 0 4px;color:#4e46aa}
+.question{padding:12px 0;border-top:1px solid #e6e5f4}
+.question:first-of-type{border-top:0}
+.question p{font-weight:700;margin:0 0 7px}
+.option{display:flex;align-items:flex-start;gap:8px;padding:5px 7px;border-radius:8px;cursor:pointer}
+.option:hover{background:#eeedff}
+.option input{margin-top:5px;accent-color:var(--purple)}
+button{border:0;border-radius:11px;background:var(--purple);color:#fff;padding:10px 16px;font-weight:750;font-size:.92rem;cursor:pointer}
+button:hover{filter:brightness(1.06)}
+button:disabled{opacity:.65;cursor:default}
+button.secondary{background:#e9eaf3;color:#35415b}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f2b544;outline-offset:2px}
+.feedback{margin-top:10px;font-weight:700;font-size:.9rem}
+.feedback.good{color:var(--green)}
+.feedback.bad{color:var(--red)}
+.final-card{background:linear-gradient(135deg,#fff,#f5f3ff)}
+.name-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.name-row label{font-weight:700}
+.name-row input{flex:1;min-width:190px;padding:11px 12px;border:1px solid #cfd5e2;border-radius:10px;font:inherit}
+.score-result{display:none;margin-top:16px;padding:17px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.score-number{font-size:2.3rem;font-weight:900;color:var(--purple);line-height:1.2}
+#saveStatus{margin:10px 0 0}
+.progress-wrap{height:9px;background:#e8e9f2;border-radius:99px;overflow:hidden;margin:10px 0}
+.progress{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--teal));transition:width .3s}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}nav{position:static}.navlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}}
+@media(max-width:520px){header{padding:26px 17px}.intro,.lesson,.final-card{padding:17px}.grid2{grid-template-columns:1fr}table{font-size:.82rem}th,td{padding:7px}}
+@media print{body{background:#fff}header{background:#fff;color:#222;padding:10px 0}header p{color:#333}.layout{display:block}nav,button,.quiz{display:none!important}.intro,.lesson,.final-card{box-shadow:none;break-inside:avoid}.lesson{border:1px solid #bbb}main{margin:0;max-width:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <a class="back-link" href="./">Kembali ke Kuis Kelas</a>
+    <div class="eyebrow">Teman belajar • Kelas 6 SD</div>
+    <h1>Seni Budaya Ringkasan Materi dan Kuis</h1>
+    <p>Pelajari ringkasan materi sedikit demi sedikit. Setelah setiap materi, kerjakan kuis singkat. Di bagian akhir, lihat nilai latihanmu.</p>
+    <div class="hero-tags"><span>8 materi</span><span>24 soal latihan</span><span>Bisa dibuka tanpa internet</span></div>
+  </div>
+</header>
+
+<main>
+<div class="layout">
+<nav aria-label="Daftar materi">
+  <strong>📚 Daftar Materi</strong>
+  <div class="navlinks">
+    <a href="#materi1">1. Arti bernyanyi</a>
+    <a href="#materi2">2. Pernapasan & suara</a>
+    <a href="#materi3">3. Tempo lagu</a>
+    <a href="#materi4">4. Artikulasi</a>
+    <a href="#materi5">5. Teknik vokal</a>
+    <a href="#materi6">6. Jenis lagu</a>
+    <a href="#materi7">7. Jenis alat musik</a>
+    <a href="#materi8">8. Alat musik daerah</a>
+    <a href="#nilai-akhir">Nilai akhir</a>
+  </div>
+</nav>
+
+<div class="content">
+<section class="intro">
+  <h2>🎯 Cara menggunakan halaman ini</h2>
+  <ol>
+    <li>Baca materi pada setiap bagian dengan teliti.</li>
+    <li>Kerjakan kuis yang berada tepat setelah materi.</li>
+    <li>Tekan <b>Periksa kuis</b> untuk melihat pembahasan singkat.</li>
+    <li>Setelah semua selesai, isi nama dan tekan <b>Hitung nilai akhir</b>.</li>
+  </ol>
+  <div class="callout"><b>Ingat:</b> Kuis ini untuk latihan. Cobalah menjawab sendiri sebelum melihat hasilnya.</div>
+</section>
+
+<section class="lesson" id="materi1">
+  <span class="pill">MATERI 1</span>
+  <h2>🎤 Apa arti bernyanyi?</h2>
+  <p><b>Bernyanyi</b> adalah kegiatan mengeluarkan suara dengan nada dan irama tertentu untuk menyampaikan lagu, perasaan, pesan, atau keindahan musik.</p>
+  <h3>Unsur penting dalam bernyanyi</h3>
+  <div class="grid2">
+    <div class="mini"><b>Nada</b>Tinggi atau rendahnya bunyi.</div>
+    <div class="mini"><b>Irama</b>Panjang-pendek bunyi yang tersusun teratur.</div>
+    <div class="mini"><b>Tempo</b>Cepat atau lambatnya lagu.</div>
+    <div class="mini"><b>Lirik</b>Kata-kata atau syair dalam lagu.</div>
+  </div>
+  <h3>Manfaat bernyanyi</h3>
+  <ul><li>Melatih keberanian dan rasa percaya diri.</li><li>Mengungkapkan perasaan dan menyampaikan pesan.</li><li>Melatih pendengaran, ingatan, dan kerja sama.</li><li>Menjaga serta mengenalkan budaya melalui lagu.</li></ul>
+  <div class="note">Bernyanyi bukan sekadar bersuara keras. Suara perlu dikendalikan agar nada tepat, lirik jelas, dan lagu terasa indah.</div>
+  <div class="quiz" data-quiz="1"><h3>📝 Kuis Materi 1</h3><p class="small">Pilih satu jawaban yang paling tepat.</p><div class="questions"></div><button type="button" onclick="checkQuiz(1)">Periksa kuis</button><div class="feedback" aria-live="polite"></div></div>
+</section>
+
+<section class="lesson" id="materi2">
+  <span class="pill">MATERI 2</span>
+  <h2>🌬️ Pernapasan diafragma dan cara menjaga suara</h2>
+  <p><b>Pernapasan diafragma</b> adalah teknik mengambil napas dengan memanfaatkan kerja diafragma, yaitu otot berbentuk kubah yang berada di bawah paru-paru. Teknik ini membantu penyanyi mengatur aliran udara dengan lebih stabil.</p>
+  <h3>Cara berlatih pernapasan diafragma</h3>
+  <ol>
+    <li>Berdiri atau duduk tegak dengan bahu rileks.</li>
+    <li>Letakkan satu tangan di perut bagian atas.</li>
+    <li>Tarik napas perlahan melalui hidung. Rasakan bagian perut mengembang; bahu tidak perlu terangkat.</li>
+    <li>Hembuskan napas perlahan sambil mengucapkan “sss” atau “haa”.</li>
+    <li>Ulangi beberapa kali tanpa memaksakan diri.</li>
+  </ol>
+  <div class="callout"><b>Ciri latihan yang baik:</b> napas terasa terkontrol, bahu tetap santai, dan udara dikeluarkan perlahan. Jangan menahan napas sampai pusing.</div>
+  <h3>Cara menjaga kesehatan suara</h3>
+  <ul><li>Minum air putih yang cukup.</li><li>Lakukan pemanasan suara sebelum bernyanyi.</li><li>Hindari berteriak atau memaksakan nada terlalu tinggi/rendah.</li><li>Istirahatkan suara jika terasa lelah atau serak.</li><li>Hindari asap rokok dan lingkungan berdebu.</li><li>Tidur cukup dan jaga kesehatan tubuh.</li></ul>
+  <div class="note">Jika suara serak atau sakit berlangsung lama, beri tahu orang tua dan mintalah bantuan tenaga kesehatan. Jangan memaksakan diri untuk bernyanyi.</div>
+  <div class="quiz" data-quiz="2"><h3>📝 Kuis Materi 2</h3><p class="small">Pilih satu jawaban yang paling tepat.</p><div class="questions"></div><button type="button" onclick="checkQuiz(2)">Periksa kuis</button><div class="feedback" aria-live="polite"></div></div>
+</section>
+
+<section class="lesson" id="materi3">
+  <span class="pill">MATERI 3</span>
+  <h2>⏱️ Arti tempo, jenis tempo, dan perubahan tempo</h2>
+  <p><b>Tempo</b> adalah cepat atau lambatnya sebuah lagu dinyanyikan atau dimainkan. Tempo membantu menentukan suasana lagu.</p>
+  <h3>Contoh jenis tempo</h3>
+  <table>
+    <thead><tr><th>Istilah</th><th>Arti sederhana</th><th>Gambaran</th></tr></thead>
+    <tbody>
+      <tr><td><b>Largo</b></td><td>Sangat lambat dan lebar</td><td>Tenang, khidmat</td></tr>
+      <tr><td><b>Adagio</b></td><td>Lambat</td><td>Lembut, tenang</td></tr>
+      <tr><td><b>Andante</b></td><td>Sedang seperti orang berjalan</td><td>Mengalir, tidak terburu-buru</td></tr>
+      <tr><td><b>Moderato</b></td><td>Sedang</td><td>Wajar dan teratur</td></tr>
+      <tr><td><b>Allegro</b></td><td>Cepat</td><td>Gembira, bersemangat</td></tr>
+      <tr><td><b>Presto</b></td><td>Sangat cepat</td><td>Sangat lincah</td></tr>
+    </tbody>
+  </table>
+  <h3>Memperlambat dan mempercepat lagu</h3>
+  <div class="grid2">
+    <div class="mini"><b>Ritardando (rit.)</b>Tempo diperlambat secara bertahap menjelang bagian tertentu atau akhir lagu.</div>
+    <div class="mini"><b>Accelerando (accel.)</b>Tempo dipercepat secara bertahap.</div>
+  </div>
+  <p><b>Perubahan tempo</b> adalah perubahan kecepatan lagu selama lagu berlangsung. Perubahan ini dapat membuat lagu terasa lebih dramatis, tenang, atau bersemangat.</p>
+  <div class="note"><b>Jangan tertukar:</b> tempo mengatur cepat-lambat lagu secara keseluruhan. Artikulasi mengatur kejelasan pengucapan kata-kata lirik.</div>
+  <div class="quiz" data-quiz="3"><h3>📝 Kuis Materi 3</h3><p class="small">Pilih satu jawaban yang paling tepat.</p><div class="questions"></div><button type="button" onclick="checkQuiz(3)">Periksa kuis</button><div class="feedback" aria-live="polite"></div></div>
+</section>
+
+<section class="lesson" id="materi4">
+  <span class="pill">MATERI 4</span>
+  <h2>🗣️ Artikulasi dan jenis-jenisnya</h2>
+  <p><b>Artikulasi</b> adalah cara membentuk dan mengucapkan bunyi bahasa saat bernyanyi agar lirik terdengar jelas dan mudah dipahami.</p>
+  <h3>Hal yang membantu artikulasi</h3>
+  <ul><li>Buka mulut secukupnya dan jangan bergumam.</li><li>Ucapkan setiap suku kata dengan jelas.</li><li>Gerakkan bibir dan lidah dengan tepat.</li><li>Latih pengucapan lirik secara perlahan sebelum menyanyikannya dengan tempo lagu.</li></ul>
+  <h3>Contoh cara pembentukan bunyi konsonan</h3>
+  <table>
+    <thead><tr><th>Jenis bunyi</th><th>Cara bunyi dibentuk</th><th>Contoh huruf/kata</th></tr></thead>
+    <tbody>
+      <tr><td><b>Plosif / letup</b></td><td>Aliran udara ditahan sebentar, lalu dilepaskan.</td><td>p, b, t, d, k, g — “pagi”, “buku”, “tari”, “kaki”</td></tr>
+      <tr><td><b>Frikatif / geser</b></td><td>Udara melewati celah sempit sehingga terdengar seperti desis.</td><td>s, f — “susu”, “foto”</td></tr>
+      <tr><td><b>Nasal / sengau</b></td><td>Udara keluar melalui rongga hidung.</td><td>m, n, ny, ng — “mama”, “nasi”</td></tr>
+      <tr><td><b>Lateral / samping</b></td><td>Udara mengalir melalui sisi lidah.</td><td>l — “lagu”, “lima”</td></tr>
+      <tr><td><b>Getar</b></td><td>Ujung lidah bergetar saat mengucapkan bunyi.</td><td>r — “rasa”, “riang”</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>Contoh plosif:</b> saat mengucapkan kata “pagi”, bibir menutup sebentar untuk bunyi /p/, kemudian terbuka dan udara dilepaskan. Ucapkan dengan jelas, tetapi jangan sampai terdengar berlebihan.</div>
+  <div class="quiz" data-quiz="4"><h3>📝 Kuis Materi 4</h3><p class="small">Pilih satu jawaban yang paling tepat.</p><div class="questions"></div><button type="button" onclick="checkQuiz(4)">Periksa kuis</button><div class="feedback" aria-live="polite"></div></div>
+</section>
+
+<section class="lesson" id="materi5">
+  <span class="pill">MATERI 5</span>
+  <h2>🎼 Teknik vokal dan teknik dasar ketika bernyanyi</h2>
+  <p><b>Teknik vokal</b> adalah cara menggunakan dan mengolah suara agar nyanyian terdengar baik, jelas, nyaman, dan sesuai lagu.</p>
+  <h3>Teknik vokal yang perlu diketahui</h3>
+  <ul>
+    <li><b>Pernapasan:</b> mengatur keluar-masuk udara agar suara stabil.</li>
+    <li><b>Intonasi:</b> ketepatan tinggi-rendah nada. Nada tidak meleset.</li>
+    <li><b>Artikulasi:</b> kejelasan pengucapan lirik.</li>
+    <li><b>Resonansi:</b> pemanfaatan ruang pantul suara di rongga tubuh agar suara terdengar lebih penuh. Bukan berarti berteriak.</li>
+    <li><b>Frasering:</b> pengaturan pemenggalan kalimat lagu dan tempat mengambil napas.</li>
+    <li><b>Ekspresi:</b> menyampaikan perasaan atau makna lagu melalui suara dan penampilan.</li>
+  </ul>
+  <h3>Urutan teknik dasar sebelum dan saat bernyanyi</h3>
+  <ol>
+    <li><b>Postur:</b> berdiri tegak, kaki seimbang, bahu rileks, kepala tidak menunduk.</li>
+    <li><b>Pemanasan:</b> lakukan peregangan ringan dan pemanasan suara dengan lembut.</li>
+    <li><b>Pernapasan:</b> ambil napas dengan tenang dan atur pengeluarannya.</li>
+    <li><b>Pelajari nada dan irama:</b> dengarkan contoh lagu, lalu ikuti tinggi nada dan ketukannya.</li>
+    <li><b>Ucapkan lirik:</b> latih kata-kata agar jelas.</li>
+    <li><b>Bernyanyi dengan ekspresi:</b> sesuaikan penghayatan dengan isi lagu.</li>
+  </ol>
+  <div class="note">Bernyanyi yang baik tidak harus bersuara paling keras. Yang penting adalah nada tepat, irama sesuai, lirik jelas, napas teratur, dan suara tetap nyaman.</div>
+  <div class="quiz" data-quiz="5"><h3>📝 Kuis Materi 5</h3><p class="small">Pilih satu jawaban yang paling tepat.</p><div class="questions"></div><button type="button" onclick="checkQuiz(5)">Periksa kuis</button><div class="feedback" aria-live="polite"></div></div>
+</section>
+
+<section class="lesson" id="materi6">
+  <span class="pill">MATERI 6</span>
+  <h2>🌺 Jenis lagu daerah dan lagu modern</h2>
+  <div class="grid2">
+    <div class="mini"><b>Lagu daerah</b>Lagu yang tumbuh dan dikenal di suatu daerah. Biasanya menggunakan bahasa daerah, menceritakan kehidupan atau budaya setempat, dan diwariskan antargenerasi.</div>
+    <div class="mini"><b>Lagu modern</b>Lagu yang berkembang mengikuti zaman. Aransemen, alat musik, gaya, dan temanya beragam, misalnya pop, rock, jazz, dan hip-hop.</div>
+  </div>
+  <h3>Contoh lagu daerah Indonesia</h3>
+  <table>
+    <thead><tr><th>Judul lagu</th><th>Daerah asal yang umum dikenal</th></tr></thead>
+    <tbody>
+      <tr><td>Bungong Jeumpa</td><td>Aceh</td></tr>
+      <tr><td>Ampar-Ampar Pisang</td><td>Kalimantan Selatan</td></tr>
+      <tr><td>Cublak-Cublak Suweng</td><td>Jawa Tengah</td></tr>
+      <tr><td>Manuk Dadali</td><td>Jawa Barat</td></tr>
+      <tr><td>Apuse</td><td>Papua</td></tr>
+    </tbody>
+  </table>
+  <h3>Contoh jenis musik modern</h3>
+  <ul><li><b>Pop:</b> melodi mudah diingat dan banyak digemari.</li><li><b>Rock:</b> sering menggunakan gitar listrik, bass, dan drum dengan energi kuat.</li><li><b>Jazz:</b> memiliki irama dan improvisasi yang khas.</li><li><b>Hip-hop/rap:</b> menonjolkan irama dan permainan kata yang diucapkan mengikuti ketukan.</li></ul>
+  <div class="callout">Lagu daerah juga dapat dinyanyikan dengan aransemen modern. Walaupun musik pengiringnya berubah, lagu tersebut tetap dapat menjadi bagian dari budaya daerah.</div>
+  <div class="quiz" data-quiz="6"><h3>📝 Kuis Materi 6</h3><p class="small">Pilih satu jawaban yang paling tepat.</p><div class="questions"></div><button type="button" onclick="checkQuiz(6)">Periksa kuis</button><div class="feedback" aria-live="polite"></div></div>
+</section>
+
+<section class="lesson" id="materi7">
+  <span class="pill">MATERI 7</span>
+  <h2>🥁 Jenis alat musik berdasarkan sumber bunyinya</h2>
+  <p>Alat musik dapat dikelompokkan berdasarkan sumber bunyi atau cara bunyi dihasilkan.</p>
+  <table>
+    <thead><tr><th>Jenis</th><th>Sumber bunyi</th><th>Contoh</th></tr></thead>
+    <tbody>
+      <tr><td><b>Idiofon</b></td><td>Badan alat musik itu sendiri bergetar.</td><td>Angklung, gong, kolintang</td></tr>
+      <tr><td><b>Membranofon</b></td><td>Selaput atau kulit yang direntangkan bergetar.</td><td>Kendang, tifa, bedug</td></tr>
+      <tr><td><b>Kordofon</b></td><td>Dawai atau senar bergetar.</td><td>Gitar, kecapi, sasando, rebab</td></tr>
+      <tr><td><b>Aerofon</b></td><td>Udara di dalam atau sekitar alat musik bergetar.</td><td>Suling, saluang, terompet</td></tr>
+      <tr><td><b>Elektrofon</b></td><td>Bunyi dihasilkan atau diolah dengan rangkaian elektronik.</td><td>Synthesizer, keyboard elektronik</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Catatan:</b> gitar listrik memakai listrik untuk mengubah dan memperkuat getaran senar melalui perangkat elektronik. Dalam pengelompokan sederhana di sekolah, gitar listrik kadang dibahas bersama alat musik elektrik; sumber bunyi awalnya tetap berasal dari senar.</div>
+  <h3>Contoh cara memainkan alat musik</h3>
+  <ul><li>Dipukul: gong, kolintang, kendang.</li><li>Dipetik: kecapi, sasando, gitar.</li><li>Ditiup: suling, saluang, terompet.</li><li>Digoyangkan: angklung.</li><li>Dimainkan dengan tombol elektronik: keyboard atau synthesizer.</li></ul>
+  <div class="quiz" data-quiz="7"><h3>📝 Kuis Materi 7</h3><p class="small">Pilih satu jawaban yang paling tepat.</p><div class="questions"></div><button type="button" onclick="checkQuiz(7)">Periksa kuis</button><div class="feedback" aria-live="polite"></div></div>
+</section>
+
+<section class="lesson" id="materi8">
+  <span class="pill">MATERI 8</span>
+  <h2>🪇 Alat musik tradisional dan asal daerahnya</h2>
+  <p>Indonesia memiliki banyak alat musik tradisional. Bentuk dan cara memainkannya berbeda-beda sesuai budaya daerah.</p>
+  <table>
+    <thead><tr><th>Alat musik</th><th>Asal daerah yang dikenal</th><th>Cara memainkan</th></tr></thead>
+    <tbody>
+      <tr><td><b>Angklung</b></td><td>Jawa Barat</td><td>Digoyangkan; tabung bambu menghasilkan bunyi.</td></tr>
+      <tr><td><b>Sasando</b></td><td>Pulau Rote, Nusa Tenggara Timur</td><td>Dipetik; memiliki dawai dan wadah resonansi.</td></tr>
+      <tr><td><b>Kolintang</b></td><td>Minahasa, Sulawesi Utara</td><td>Dipukul pada bilah-bilah kayu.</td></tr>
+      <tr><td><b>Tifa</b></td><td>Maluku dan Papua</td><td>Dipukul pada bagian membrannya.</td></tr>
+      <tr><td><b>Saluang</b></td><td>Sumatera Barat</td><td>Ditiup; alat musik tiup dari bambu.</td></tr>
+      <tr><td><b>Talempong</b></td><td>Minangkabau, Sumatera Barat</td><td>Dipukul; berbentuk gong kecil.</td></tr>
+      <tr><td><b>Kecapi</b></td><td>Jawa Barat (kecapi Sunda)</td><td>Dipetik pada senarnya.</td></tr>
+      <tr><td><b>Gamelan</b></td><td>Terkenal di Jawa dan Bali</td><td>Ansambel; banyak instrumennya dimainkan dengan dipukul.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>Tips mengingat:</b> Angklung — Jawa Barat; Sasando — NTT; Kolintang — Sulawesi Utara; Tifa — Papua dan Maluku. Coba sebutkan nama alat musik dan daerahnya berulang-ulang.</div>
+  <h3>Mengapa alat musik tradisional perlu dilestarikan?</h3>
+  <ul><li>Merupakan warisan budaya bangsa.</li><li>Memiliki bentuk, bunyi, dan cara memainkan yang khas.</li><li>Digunakan dalam upacara, pertunjukan, dan kegiatan masyarakat.</li><li>Mengenalkan kekayaan budaya Indonesia kepada generasi berikutnya.</li></ul>
+  <div class="quiz" data-quiz="8"><h3>📝 Kuis Materi 8</h3><p class="small">Pilih satu jawaban yang paling tepat.</p><div class="questions"></div><button type="button" onclick="checkQuiz(8)">Periksa kuis</button><div class="feedback" aria-live="polite"></div></div>
+</section>
+
+<section class="final-card" id="nilai-akhir">
+  <span class="pill">HASIL LATIHAN</span>
+  <h2>🏆 Hitung Nilai Akhir</h2>
+  <p>Pastikan kamu sudah mengerjakan seluruh 24 soal pada delapan kuis. Nilai dihitung dari jumlah jawaban benar dibagi jumlah seluruh soal, lalu dikalikan 100.</p>
+  <div class="name-row"><label for="studentName">Nama siswa:</label><input id="studentName" type="text" maxlength="100" autocomplete="name" placeholder="Tuliskan nama lengkapmu"></div>
+  <div class="progress-wrap"><div class="progress" id="progressBar"></div></div>
+  <p class="small" id="progressText">0 dari 24 soal sudah dijawab.</p>
+  <button type="button" onclick="calculateFinal()">Hitung nilai akhir</button>
+  <button type="button" class="secondary" onclick="window.print()">Cetak ringkasan</button>
+  <div class="score-result" id="scoreResult" aria-live="polite">
+    <div class="small">HASIL LATIHAN</div>
+    <div class="score-number" id="scoreNumber">0</div>
+    <div id="scoreMessage"></div>
+    <p id="scoreDetail"></p>
+    <button id="saveScore" type="button" hidden>Kirim nilai ke Spreadsheet</button>
+    <button type="button" class="secondary" onclick="resetAll()">Ulangi latihan</button>
+    <p id="saveStatus" class="small" role="status"></p>
+  </div>
+</section>
+</div>
+</div>
+</main>
+<footer>Belajar Seni Budaya Kelas 6 SD • Materi ringkas dan kuis latihan interaktif</footer>
+
+<script>
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwY6rxsjDJWRhBAjKd0Ux8_cVGcqsDEKb1GD36rSQZuTU-EBG_W0g8AIDBiSHqEQYdXwQ/exec";
+const studentName = document.getElementById("studentName");
+const saveScore = document.getElementById("saveScore");
+const saveStatus = document.getElementById("saveStatus");
+const scoreResult = document.getElementById("scoreResult");
+const canSave = window.location.protocol === "https:" && typeof crypto.randomUUID === "function";
+let finalSubmission;
+
+try {
+  const savedName = sessionStorage.getItem("kuis-kelas:nama-seni");
+  if (savedName) {
+    studentName.value = savedName;
+    sessionStorage.removeItem("kuis-kelas:nama-seni");
+  }
+} catch {
+  // Nama tetap dapat diisi jika penyimpanan sesi diblokir.
+}
+
+const quizData = {
+  1: [
+    {q:"Apa yang dimaksud dengan bernyanyi?",o:["Mengeluarkan suara dengan nada dan irama untuk menyampaikan lagu","Berbicara sekeras mungkin","Memainkan alat musik tanpa suara"],a:0,e:"Bernyanyi menggunakan nada dan irama untuk menyampaikan lagu atau perasaan."},
+    {q:"Apa yang dimaksud dengan nada?",o:["Cepat atau lambatnya lagu","Tinggi atau rendahnya bunyi","Kata-kata dalam lagu"],a:1,e:"Nada menunjukkan tinggi atau rendahnya bunyi."},
+    {q:"Salah satu manfaat bernyanyi adalah ....",o:["Membuat suara harus selalu keras","Melatih keberanian dan rasa percaya diri","Menghilangkan kebutuhan berlatih"],a:1,e:"Bernyanyi dapat melatih keberanian, ingatan, dan rasa percaya diri."}
+  ],
+  2: [
+    {q:"Pernapasan diafragma memanfaatkan otot yang berada ....",o:["Di bawah paru-paru","Di telapak kaki","Di bagian dahi"],a:0,e:"Diafragma adalah otot berbentuk kubah di bawah paru-paru."},
+    {q:"Saat berlatih menarik napas diafragma, bagian yang terasa mengembang adalah ....",o:["Bahu yang diangkat tinggi","Perut bagian atas","Kepala"],a:1,e:"Perut bagian atas terasa mengembang, sedangkan bahu tetap rileks."},
+    {q:"Cara menjaga suara yang baik adalah ....",o:["Sering berteriak","Memaksakan nada tinggi","Minum air putih dan mengistirahatkan suara"],a:2,e:"Air putih, pemanasan, dan istirahat membantu menjaga kesehatan suara."}
+  ],
+  3: [
+    {q:"Tempo adalah ....",o:["Cepat atau lambatnya lagu","Tinggi atau rendahnya suara","Jelas atau tidaknya lirik"],a:0,e:"Tempo menunjukkan kecepatan lagu."},
+    {q:"Istilah tempo untuk lagu yang cepat adalah ....",o:["Largo","Allegro","Adagio"],a:1,e:"Allegro berarti cepat."},
+    {q:"Perubahan tempo yang makin cepat secara bertahap disebut ....",o:["Ritardando","Accelerando","Andante"],a:1,e:"Accelerando berarti tempo dipercepat secara bertahap."}
+  ],
+  4: [
+    {q:"Artikulasi dalam bernyanyi berarti ....",o:["Kejelasan pengucapan lirik","Keras-lemahnya suara saja","Cepat-lambatnya lagu"],a:0,e:"Artikulasi membuat kata-kata dalam lagu terdengar jelas."},
+    {q:"Bunyi plosif atau letup terjadi ketika ....",o:["Udara terus mengalir tanpa hambatan","Aliran udara ditahan sebentar lalu dilepaskan","Suara hanya keluar melalui hidung"],a:1,e:"Bunyi plosif dibuat dengan menahan aliran udara sebentar, lalu melepaskannya."},
+    {q:"Manakah contoh bunyi plosif?",o:["s dan f","m dan n","p dan b"],a:2,e:"P dan b merupakan contoh konsonan plosif."}
+  ],
+  5: [
+    {q:"Ketepatan tinggi-rendah nada saat bernyanyi disebut ....",o:["Intonasi","Artikulasi","Ekspresi"],a:0,e:"Intonasi adalah ketepatan nada."},
+    {q:"Pengaturan pemenggalan kalimat lagu dan tempat mengambil napas disebut ....",o:["Resonansi","Frasering","Tempo"],a:1,e:"Frasering mengatur pemenggalan kalimat lagu dan pernapasan."},
+    {q:"Sikap tubuh yang baik ketika bernyanyi adalah ....",o:["Membungkuk dan menunduk","Berdiri tegak dengan bahu rileks","Mengangkat bahu setinggi mungkin"],a:1,e:"Postur tegak dan rileks membantu pernapasan serta produksi suara."}
+  ],
+  6: [
+    {q:"Ciri lagu daerah adalah ....",o:["Selalu menggunakan bahasa asing","Berkaitan dengan budaya atau kehidupan suatu daerah","Hanya boleh diiringi gitar listrik"],a:1,e:"Lagu daerah tumbuh dalam budaya setempat dan sering memakai bahasa daerah."},
+    {q:"Lagu Ampar-Ampar Pisang berasal dari ....",o:["Kalimantan Selatan","Aceh","Jawa Barat"],a:0,e:"Ampar-Ampar Pisang dikenal sebagai lagu daerah Kalimantan Selatan."},
+    {q:"Manakah yang termasuk jenis musik modern?",o:["Hip-hop","Talempong","Angklung"],a:0,e:"Hip-hop merupakan salah satu genre musik modern."}
+  ],
+  7: [
+    {q:"Angklung termasuk alat musik ....",o:["Membranofon","Idiofon","Aerofon"],a:1,e:"Angklung berbunyi karena badan bambunya bergetar, sehingga termasuk idiofon."},
+    {q:"Alat musik yang bunyinya berasal dari selaput atau kulit yang bergetar disebut ....",o:["Membranofon","Kordofon","Elektrofon"],a:0,e:"Membranofon menggunakan membran atau selaput yang bergetar."},
+    {q:"Contoh alat musik elektrofon adalah ....",o:["Suling bambu","Kendang","Synthesizer"],a:2,e:"Synthesizer menghasilkan bunyi menggunakan rangkaian elektronik."}
+  ],
+  8: [
+    {q:"Angklung berasal dari ....",o:["Jawa Barat","Nusa Tenggara Timur","Sulawesi Utara"],a:0,e:"Angklung merupakan alat musik tradisional dari Jawa Barat."},
+    {q:"Sasando berasal dari Pulau Rote yang berada di ....",o:["Sumatera Barat","Nusa Tenggara Timur","Papua"],a:1,e:"Sasando berasal dari Pulau Rote, Nusa Tenggara Timur."},
+    {q:"Alat musik tifa dikenal berasal dari ....",o:["Jawa Tengah saja","Kalimantan Selatan saja","Papua dan Maluku"],a:2,e:"Tifa dikenal sebagai alat musik tradisional Papua dan Maluku."}
+  ]
+};
+
+const totalQuestions = Object.values(quizData).reduce((n, arr) => n + arr.length, 0);
+
+function renderQuizzes(){
+  Object.entries(quizData).forEach(([id, questions]) => {
+    const holder = document.querySelector(`[data-quiz="${id}"] .questions`);
+    questions.forEach((item, index) => {
+      const qid = `q${id}_${index}`;
+      const block = document.createElement("div");
+      block.className = "question";
+      const title = document.createElement("p");
+      title.textContent = `${index+1}. ${item.q}`;
+      block.appendChild(title);
+      item.o.forEach((option, optIndex) => {
+        const label = document.createElement("label");
+        label.className = "option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = qid;
+        input.value = optIndex;
+        input.addEventListener("change", updateProgress);
+        input.addEventListener("change", hideFinal);
+        const text = document.createElement("span");
+        text.textContent = option;
+        label.append(input,text);
+        block.appendChild(label);
+      });
+      holder.appendChild(block);
+    });
+  });
+  updateProgress();
+}
+
+function getAnswer(id,index){
+  const selected = document.querySelector(`input[name="q${id}_${index}"]:checked`);
+  return selected ? Number(selected.value) : null;
+}
+
+function checkQuiz(id){
+  const questions = quizData[id];
+  let correct = 0, answered = 0;
+  questions.forEach((item,index) => {
+    const value = getAnswer(id,index);
+    if(value !== null) answered++;
+    if(value === item.a) correct++;
+  });
+  const feedback = document.querySelector(`[data-quiz="${id}"] .feedback`);
+  if(answered < questions.length){
+    feedback.className = "feedback bad";
+    feedback.textContent = `Kamu baru menjawab ${answered} dari ${questions.length} soal. Lengkapi dahulu, ya.`;
+    return;
+  }
+  feedback.className = "feedback " + (correct === questions.length ? "good" : "bad");
+  feedback.textContent = `Hasil kuis: ${correct} dari ${questions.length} benar. ` +
+    (correct === questions.length ? "Hebat! Semua jawaban tepat." : "Baca kembali materi dan pembahasan, lalu coba lagi.");
+  questions.forEach((item,index) => {
+    const selected = getAnswer(id,index);
+    const questionBlock = document.querySelector(`input[name="q${id}_${index}"]`).closest(".question");
+    let explanation = questionBlock.querySelector(".explanation");
+    if(!explanation){
+      explanation = document.createElement("div");
+      explanation.className = "explanation small";
+      explanation.style.margin = "6px 0 0 7px";
+      questionBlock.appendChild(explanation);
+    }
+    explanation.textContent = (selected === item.a ? "✓ Benar. " : "✗ Jawaban tepat: " + item.o[item.a] + ". ") + item.e;
+  });
+}
+
+function updateProgress(){
+  let answered = 0;
+  Object.entries(quizData).forEach(([id, questions]) => {
+    questions.forEach((_,index) => { if(getAnswer(id,index) !== null) answered++; });
+  });
+  document.getElementById("progressBar").style.width = `${answered/totalQuestions*100}%`;
+  document.getElementById("progressText").textContent = `${answered} dari ${totalQuestions} soal sudah dijawab.`;
+}
+
+function calculateFinal(){
+  let answered = 0, correct = 0;
+  const title = "Kelas 6 SD · Seni Budaya Ringkasan Materi dan Kuis";
+  const studentAnswers = [title], answerKey = [title];
+  let number = 0;
+  Object.entries(quizData).forEach(([id, questions]) => {
+    questions.forEach((item,index) => {
+      const value = getAnswer(id,index);
+      if(value !== null) answered++;
+      if(value === item.a) correct++;
+      number++;
+      const answerText = (choice) => String.fromCharCode(65 + choice) + " — " + item.o[choice];
+      const line = number + ". ";
+      studentAnswers.push(line + (value === null ? "Belum dijawab" : answerText(value)));
+      answerKey.push(line + answerText(item.a));
+    });
+  });
+  const score = Math.round(correct / totalQuestions * 100);
+  const name = studentName.value.trim().replace(/\s+/g, " ");
+  document.getElementById("scoreNumber").textContent = score;
+  document.getElementById("scoreMessage").textContent = name ? `Nama: ${name}` : "Nama siswa belum diisi.";
+  document.getElementById("scoreDetail").textContent = `Jawaban benar ${correct} dari ${totalQuestions} soal. ${answered < totalQuestions ? `Kamu baru menjawab ${answered} soal; soal yang belum dijawab dihitung salah.` : "Semua soal sudah dijawab."}`;
+  scoreResult.style.display = "block";
+  scoreResult.scrollIntoView({behavior:"smooth",block:"center"});
+  saveScore.hidden = true;
+  saveStatus.textContent = "";
+  if (!canSave) return;
+  if (!name || answered !== totalQuestions) {
+    saveStatus.textContent = "Isi nama dan jawab semua soal untuk mengirim nilai ke Spreadsheet.";
+    return;
+  }
+  const jawabanSiswa = studentAnswers.join("\n");
+  if (finalSubmission?.nama !== name || finalSubmission.jawabanSiswa !== jawabanSiswa) {
+    finalSubmission = { nama: name, nilai: String(score), jawabanSiswa, kunciJawaban: answerKey.join("\n"),
+      kiriman: crypto.randomUUID(), menyimpan: false, tersimpan: false };
+  }
+  showSaveStatus();
+}
+
+function hideFinal(){
+  scoreResult.style.display = "none";
+}
+
+function showSaveStatus(){
+  saveScore.hidden = false;
+  saveScore.disabled = finalSubmission.menyimpan || finalSubmission.tersimpan;
+  saveStatus.textContent = finalSubmission.tersimpan ? "Nilai dan rincian jawaban tersimpan di Spreadsheet."
+    : finalSubmission.menyimpan ? "Mengirim nilai dan rincian jawaban ke Spreadsheet…" : "";
+}
+
+studentName.addEventListener("input", hideFinal);
+saveScore.addEventListener("click", async () => {
+  const submission = finalSubmission;
+  if (!submission || submission.menyimpan || submission.tersimpan) return;
+  submission.menyimpan = true;
+  showSaveStatus();
+  const { nama, nilai, jawabanSiswa, kunciJawaban, kiriman } = submission;
+  const controller = new AbortController();
+  const batas = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(WEB_APP_URL, {
+      method: "POST", credentials: "omit", signal: controller.signal,
+      body: new URLSearchParams({ nama, nilai, jawabanSiswa, kunciJawaban, kiriman, mode: "json" }),
+    });
+    if (!response.ok) throw new Error("Respons Google tidak dapat dibaca.");
+    const data = await response.json();
+    submission.tersimpan = data.service === "kuis-kelas-v1" && data.kiriman === kiriman
+      && data.ok === true && data.detailTersimpan === true && data.nilai === Number(nilai);
+  } catch {
+    // Kirim ulang akan menggunakan ID yang sama agar tidak membuat baris ganda.
+  } finally {
+    clearTimeout(batas);
+    submission.menyimpan = false;
+    if (finalSubmission === submission) {
+      showSaveStatus();
+      if (!submission.tersimpan) saveStatus.textContent = "Penyimpanan belum dapat dikonfirmasi. Tekan Kirim nilai ke Spreadsheet untuk mencoba lagi.";
+    }
+  }
+});
+
+function resetAll(){
+  document.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
+  document.querySelectorAll(".feedback,.explanation").forEach(el => {el.textContent="";el.className="feedback";});
+  finalSubmission = undefined;
+  hideFinal();
+  updateProgress();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+renderQuizzes();
+</script>
+</body>
+</html>
