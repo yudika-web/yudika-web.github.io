@@ -2948,6 +2948,12 @@
       { kelas: "6 SD", mapel: "Pendidikan Pancasila", soal: BANK_PANCASILA_6, bacaan: BACAAN_PANCASILA },
       { kelas: "6 SD", mapel: "Bahasa Inggris", soal: BANK_INGGRIS_6, bacaan: BACAAN_INGGRIS, bahasa: "en" },
       { kelas: "6 SD", mapel: "Matematika", soal: BANK_MATEMATIKA_6, bacaan: {} },
+      {
+        kelas: "6 SD",
+        mapel: "Seni Budaya Ringkasan Materi dan Kuis",
+        halaman: "./seni-budaya.html",
+        ringkasan: "8 ringkasan materi dan 24 soal tentang bernyanyi dan alat musik.",
+      },
     ];
 
     const infoTipe = {
@@ -3331,6 +3337,7 @@
       });
       mapel.disabled = !kelas.value;
       mulai.disabled = true;
+      mulai.textContent = "Mulai kuis";
       infoBank.hidden = true;
     }
 
@@ -3339,8 +3346,9 @@
     mapel.addEventListener("change", () => {
       const bank = pilihBank();
       mulai.disabled = !bank;
+      mulai.textContent = bank?.halaman ? "Buka paket" : "Mulai kuis";
       infoBank.hidden = !bank;
-      if (bank) infoBank.textContent = bank.soal.length + " soal. Jawab semua soal sebelum mengumpulkan.";
+      if (bank) infoBank.textContent = bank.ringkasan ?? (bank.soal.length + " soal. Jawab semua soal sebelum mengumpulkan.");
     });
     nama.addEventListener("input", () => {
       get("name-error").hidden = true;
@@ -3358,6 +3366,15 @@
         get("name-error").hidden = false;
         nama.setAttribute("aria-invalid", "true");
         nama.focus();
+        return;
+      }
+      if (bankAktif.halaman) {
+        try {
+          sessionStorage.setItem("kuis-kelas:nama-seni", nama.value.trim());
+        } catch {
+          // Siswa dapat mengisi nama di dalam paket jika penyimpanan sesi diblokir.
+        }
+        window.location.assign(bankAktif.halaman);
         return;
       }
 
