@@ -1371,7 +1371,13 @@ const VERSION='SMP-SURVEI-2026-v1', KEY='cbt-smp-survei-2026-v1', DURATION=90*60
 const API = 'https://script.google.com/macros/s/AKfycbzn2U22cMk1WnpamQTP83WYZLxGMiVlW1PSRAdj_4TS1e7AKYUympv0W2WEmHp3_aKd1w/exec';
 const $=id=>document.getElementById(id); const pages=[...new Set(BANK.map(q=>q.page))].map(p=>BANK.filter(q=>q.page===p)); const letters='ABCDE';let state=null,sending=false,timer=null,storageOK=true;
 let requestNumber = 0;
-function el(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}function show(id){['start','exam','end'].forEach(x=>$(x).hidden=x!==id);$('clock').hidden=id!=='exam'}function count(part){return BANK.filter(q=>(!part||q.part===part)&&Number.isInteger(state.answers[q.id])).length}function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false}if(!$('exam').hidden)$('localStatus').textContent=storageOK?'✓ Progres tersimpan di perangkat.':'Penyimpanan lokal tidak tersedia; jangan tutup halaman.'}function load(){try{let s=JSON.parse(localStorage.getItem(KEY));return s&&s.version===VERSION&&s.fromRoster===true&&s.answers&&Array.isArray(s.flags)&&typeof s.deadline==='number'&&Number.isInteger(s.page)&&s.page>=0&&s.page<pages.length?s:null}catch(e){return null}}function erase(){try{localStorage.removeItem(KEY)}catch(e){}}function uid(){return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint32Array(4))).map(x=>x.toString(36)).join('-'))}
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}function show(id){['start','exam','end'].forEach(x=>$(x).hidden=x!==id);$('clock').hidden=id!=='exam'}function count(part){return BANK.filter(q=>(!part||q.part===part)&&Number.isInteger(state.answers[q.id])).length}function sessionKey(grade,participant){return KEY+':'+encodeURIComponent(grade)+':'+encodeURIComponent(participant)}
+function validSession(s){return !!(s&&s.version===VERSION&&s.fromRoster===true&&s.grade&&s.participant&&s.answers&&Array.isArray(s.flags)&&typeof s.deadline==='number'&&Number.isInteger(s.page)&&s.page>=0&&s.page<pages.length)}
+function readSession(key){try{return JSON.parse(localStorage.getItem(key))}catch(e){return null}}
+function loadForStudent(grade,participant){if(!grade||!participant)return null;const key=sessionKey(grade,participant);const saved=readSession(key);if(validSession(saved))return saved;const legacy=readSession(KEY);if(validSession(legacy)&&legacy.grade===grade&&legacy.participant===participant){try{localStorage.setItem(key,JSON.stringify(legacy));localStorage.removeItem(KEY)}catch(e){}return legacy}return null}
+function persist(){try{localStorage.setItem(sessionKey(state.grade,state.participant),JSON.stringify(state));storageOK=true}catch(e){storageOK=false}if(!$('exam').hidden)$('localStatus').textContent=storageOK?'✓ Progres tersimpan otomatis di perangkat ini.':'Penyimpanan lokal tidak tersedia; jangan tutup halaman.'}
+function erase(grade,participant){const target=state&&state.grade&&state.participant?state:{grade,participant};try{if(target&&target.grade&&target.participant)localStorage.removeItem(sessionKey(target.grade,target.participant));const legacy=readSession(KEY);if(legacy&&(!target||!target.grade||(legacy.grade===target.grade&&legacy.participant===target.participant)))localStorage.removeItem(KEY)}catch(e){}}
+function uid(){return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint32Array(4))).map(x=>x.toString(36)).join('-'))}
 function begin(s){state=s;if(state.locked||Date.now()>=state.deadline){lockAndSend();return}show('exam');$('who').textContent=state.school+' • '+state.grade+' • '+(state.displayName || state.participant);render();tick();clearInterval(timer);timer=setInterval(tick,500)}function tick(){if(!state||state.locked)return;const t=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('clock').classList.toggle('urgent',t<=300);if(t<=0)lockAndSend()}
 function refreshProgress(){let n=count();$('progressText').textContent=n+' / 80 terisi';$('progressBar').style.width=n/80*100+'%';['K','L'].forEach(part=>{const nav=$('nav'+part);nav.replaceChildren();BANK.filter(q=>q.part===part).forEach(q=>{const b=el('button',String(q.num));b.type='button';b.classList.toggle('done',Number.isInteger(state.answers[q.id]));b.classList.toggle('mark',state.flags.includes(q.id));b.classList.toggle('active',pages[state.page].some(x=>x.id===q.id));b.setAttribute('aria-label','Butir '+q.num+(state.flags.includes(q.id)?', ditandai':'')+(Number.isInteger(state.answers[q.id])?', terisi':', kosong'));b.onclick=()=>go(pages.findIndex(p=>p.some(x=>x.id===q.id)));nav.append(b)})});$('mark').textContent=pages[state.page].some(q=>state.flags.includes(q.id))?'Hapus tanda':'Tandai ragu';persist()}
 function choose(q,i){if(state.locked||Date.now()>=state.deadline){lockAndSend();return}state.answers[q.id]=i;render(false)}function clearChoice(q){delete state.answers[q.id];render(false)}function makeChoices(q,parent){q.options.forEach((opt,i)=>{const label=el('label',undefined,'choice'+(state.answers[q.id]===i?' selected':''));const inp=el('input');inp.type='radio';inp.name=q.id;inp.checked=state.answers[q.id]===i;inp.onchange=()=>choose(q,i);label.append(inp,el('span',letters[i],'letter'),el('span',opt));parent.append(label)});const b=el('button','Kosongkan jawaban','outline');b.type='button';b.disabled=!Number.isInteger(state.answers[q.id]);b.onclick=()=>clearChoice(q);parent.append(b)}
@@ -1460,6 +1466,7 @@ async function loadClass() {
   nameField.disabled = true;
   startButton.disabled = true;
   retryRoster.hidden = true;
+  updateSessionControls();
   $('startError').textContent = '';
   if (!grade) return;
   try {
@@ -1471,20 +1478,30 @@ async function loadClass() {
     nameField.replaceChildren(new Option('Pilih namamu', ''));
     result.students.forEach(student => nameField.add(new Option(student.name, student.id)));
     nameField.disabled = false;
+    updateSessionControls();
   } catch (error) {
     if (request !== requestNumber) return;
     nameField.replaceChildren(new Option('Nama belum tersedia', ''));
     $('startError').textContent = 'Daftar nama belum dapat dimuat. Periksa koneksi dan tautan dari guru.';
     retryRoster.hidden = false;
+    updateSessionControls();
   }
 }
 
+function updateSessionControls(){
+  const saved=loadForStudent(gradeField.value,nameField.value);
+  $('resume').hidden=!saved;
+  $('reset').hidden=!saved;
+  startButton.disabled=!nameField.value||nameField.disabled||!!saved;
+  if(saved)$('startError').textContent='Ada sesi tersimpan untuk nama ini. Pilih Lanjutkan atau Hapus sesi lokal.';
+  else if($('startError').textContent.startsWith('Ada sesi tersimpan untuk nama ini.'))$('startError').textContent='';
+}
 gradeField.onchange = loadClass;
 retryRoster.onclick = loadClass;
-nameField.onchange = () => { startButton.disabled = !nameField.value; };
+nameField.onchange = updateSessionControls;
 $('startForm').onsubmit = event => {
   event.preventDefault();
-  if (load()) { $('startError').textContent = 'Lanjutkan atau hapus sesi sebelumnya terlebih dahulu.'; return; }
+  if (loadForStudent(gradeField.value,nameField.value)) { updateSessionControls(); $('startError').textContent = 'Sesi untuk siswa ini masih tersimpan. Lanjutkan atau hapus terlebih dahulu.'; return; }
   if (!gradeField.value || !nameField.value || nameField.disabled) return;
   const startedAt = Date.now();
   state = {version:VERSION, fromRoster:true, id:uid(), school:'SMP Negeri 3 Segedong',
@@ -1494,7 +1511,7 @@ $('startForm').onsubmit = event => {
   begin(state);
 };
 
-$('prev').onclick=()=>go(state.page-1);$('next').onclick=()=>state.page===pages.length-1?openReview():go(state.page+1);$('mark').onclick=()=>{const qs=pages[state.page],remove=qs.some(q=>state.flags.includes(q.id));qs.forEach(q=>{state.flags=state.flags.filter(x=>x!==q.id);if(!remove)state.flags.push(q.id)});refreshProgress()};$('finish').onclick=openReview;$('backExam').onclick=()=>$('review').close();$('submitFinal').onclick=lockAndSend;$('retry').onclick=send;$('backup').onclick=()=>{const data=payload();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='cadangan-survei-'+state.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('newSession').onclick=()=>{if(state&&!confirm('Sudah mengunduh cadangan? Menghapus sesi lokal tidak dapat dibatalkan.'))return;erase();clearInterval(timer);state=null;$('startForm').reset();$('resume').hidden=true;$('reset').hidden=true;show('start');loadClass()};$('resume').onclick=()=>{const s=load();if(s)begin(s)};$('reset').onclick=()=>{if(confirm('Hapus jawaban yang tersimpan di perangkat ini? Tindakan tidak dapat dibatalkan.')){erase();$('resume').hidden=true;$('reset').hidden=true;loadClass()}};$('modeLabel').textContent = 'Survei daring';
+$('prev').onclick=()=>go(state.page-1);$('next').onclick=()=>state.page===pages.length-1?openReview():go(state.page+1);$('mark').onclick=()=>{const qs=pages[state.page],remove=qs.some(q=>state.flags.includes(q.id));qs.forEach(q=>{state.flags=state.flags.filter(x=>x!==q.id);if(!remove)state.flags.push(q.id)});refreshProgress()};$('finish').onclick=openReview;$('backExam').onclick=()=>$('review').close();$('submitFinal').onclick=lockAndSend;$('retry').onclick=send;$('backup').onclick=()=>{const data=payload();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='cadangan-survei-'+state.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('newSession').onclick=()=>{if(state&&!confirm('Sudah mengunduh cadangan? Menghapus sesi lokal tidak dapat dibatalkan.'))return;erase();clearInterval(timer);state=null;$('startForm').reset();$('resume').hidden=true;$('reset').hidden=true;show('start');loadClass()};$('resume').onclick=()=>{const s=loadForStudent(gradeField.value,nameField.value);if(s)begin(s)};$('reset').onclick=()=>{if(confirm('Hapus sesi lokal milik siswa yang dipilih pada perangkat ini? Tindakan tidak dapat dibatalkan.')){erase(gradeField.value,nameField.value);updateSessionControls()}};$('modeLabel').textContent = 'Survei daring · progres lokal disimpan per siswa';
 startButton.disabled = true;
-if(load()){$('resume').hidden=false;$('reset').hidden=false;$('startError').textContent='Ada sesi tersimpan di perangkat. Lanjutkan atau hapus sesi tersebut.'}
+updateSessionControls();
 </script></body></html>
