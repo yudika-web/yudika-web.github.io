@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><title>Uji koneksi survei</title>
+<button id="check">Uji pengiriman fiktif</button><p id="status" role="status"></p>
+<script>
+document.getElementById('check').onclick = async () => {
+  const output = document.getElementById('status');
+  output.textContent = 'Menguji…';
+  try {
+    const response = await fetch("https://script.google.com/macros/s/AKfycbzn2U22cMk1WnpamQTP83WYZLxGMiVlW1PSRAdj_4TS1e7AKYUympv0W2WEmHp3_aKd1w/exec", {
+      method:'POST', credentials:'omit',
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify({grade:'9A',participant:'UJI-TIDAK-TERDAFTAR'})
+    });
+    const data = await response.json();
+    output.textContent = response.ok && data.ok === false && data.message === 'Nama tidak terdaftar di kelas ini.'
+      ? 'Lulus: Chrome menerima respons POST dari Apps Script.'
+      : 'Gagal: respons berbeda.';
+  } catch (error) {
+    output.textContent = 'Gagal: ' + error.message;
+  }
+};
+</script></html>
