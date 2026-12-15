@@ -531,7 +531,7 @@ function connectBridge() {
       const timeout = setTimeout(() => {
         window.removeEventListener('message', listen);
         frame.remove();
-        reject(new Error('Sambungan rekap belum tersedia. Minta guru memeriksa versi Web App Apps Script.'));
+        reject(new Error('Apps Script tidak merespons. Muat ulang halaman atau minta guru memeriksa deployment Web App.'));
       }, 11000);
       window.addEventListener('message', listen);
       frame.src = url.href;
@@ -888,8 +888,9 @@ async function init() {
     button.addEventListener('click', () => jump(i));
     $('numbers').append(button);
   }
+  const hasAccess = Boolean(ACCESS) || typeof demoRpc === 'function';
   try {
-    if (!ACCESS && typeof demoRpc !== 'function') throw new Error('Buka tautan asesmen lengkap yang dibagikan guru.');
+    if (!hasAccess) throw new Error('Buka tautan asesmen lengkap dari menu CBT Numerasi → Tautan siswa.');
     settings = await rpc('pengaturan', ACCESS);
     ['duration', 'help-duration'].forEach(id => { $(id).textContent = settings.menit + ' menit'; });
     fillSelect($('class-select'), 'Pilih kelas', settings.kelas.map(c => [c, c]));
@@ -902,6 +903,9 @@ async function init() {
       clearLocal();
     }
   } catch (error) {
+    if (!settings) {
+      fillSelect($('class-select'), hasAccess ? 'Kelas belum tersedia' : 'Tautan siswa diperlukan', []);
+    }
     message('entry-error', errorText(error));
   }
 }
