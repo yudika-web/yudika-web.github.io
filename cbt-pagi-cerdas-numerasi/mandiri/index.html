@@ -36,6 +36,8 @@
   .login{padding:28px 31px}.form-intro{display:flex;align-items:center;gap:13px}.form-icon,.receipt-mark{display:grid;place-items:center;background:var(--green-soft);color:var(--green);width:44px;height:44px;border-radius:12px}.form-intro h2{font-size:1.22rem}.form-intro p{color:var(--muted);margin-top:4px;font-size:.9rem}
   .fields{display:grid;grid-template-columns:1fr 1.45fr;gap:18px;margin-top:24px}.fields label{min-width:0;display:block;font-weight:680;font-size:.88rem}.select-wrap{display:block;position:relative;margin-top:8px}.select-wrap svg{pointer-events:none;position:absolute;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--subtle)}.field-icon{left:13px}.select-chevron{right:14px}
   select,.answer-input{width:100%;min-height:49px;border:1px solid #d1dfd6;border-radius:9px;background:#fff;color:var(--ink);font-size:.92rem}.select-wrap select{appearance:none;padding:0 41px}.select-wrap select:disabled{background:#f3f6f4;color:#5e7066;opacity:1}.select-wrap select:invalid{color:#52645c}
+  .bridge-frame{position:fixed;top:0;left:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+  .connection-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.connection-actions a{text-decoration:none}
   .form-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid #e8eeea;margin-top:25px;padding-top:20px}.form-note{color:var(--muted);font-size:.82rem;display:flex;align-items:center;gap:7px}.form-note svg{width:16px;height:16px}
   .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:45px;border:1px solid transparent;border-radius:9px;padding:10px 15px;font-size:.88rem;font-weight:700;line-height:1.25;white-space:nowrap}.button svg{width:17px;height:17px}.primary{background:var(--green);color:#fff}.primary:hover:not(:disabled){background:var(--green-dark)}.primary:disabled{background:#e5eee8;color:#5c7467}.secondary{background:#fff;border-color:var(--line);color:var(--green-dark)}.secondary:hover:not(:disabled){background:var(--green-soft)}.secondary:disabled{color:#798781}
   .site-footer{margin-top:auto;min-height:70px;padding-block:19px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--subtle);font-size:.77rem}
@@ -128,6 +130,10 @@
           </label>
         </div>
         <p id="entry-error" class="error" role="alert" hidden></p>
+        <div id="connection-actions" class="connection-actions" hidden>
+          <button id="retry-connection" class="button secondary" type="button">Coba sambungkan kembali</button>
+          <a id="direct-app" class="button secondary" referrerpolicy="no-referrer" hidden>Buka lewat Apps Script</a>
+        </div>
         <div class="form-footer">
           <span class="form-note"><svg><use href="#clock"/></svg> Waktu berjalan setelah asesmen dimulai.</span>
           <button id="start" class="button primary" type="submit" disabled>Mulai asesmen <svg><use href="#next"/></svg></button>
@@ -481,11 +487,12 @@ const TABEL = {"vii-kunjungan": ["Kunjungan perpustakaan", "Pengunjung", ["Senin
 
   <script>
 'use strict';
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzNn37KkXoqdW_CBm7XWpHTgrlXt9Qhuv8B6ZZLhU9WXshs9ijGYyWyIWRBseAsx9xqhw/exec';
 let bridgeConnection;
 function connectBridge() {
   if (bridgeConnection) return bridgeConnection;
   bridgeConnection = (async () => {
-    const url = new URL('https://script.google.com/macros/s/AKfycbzNn37KkXoqdW_CBm7XWpHTgrlXt9Qhuv8B6ZZLhU9WXshs9ijGYyWyIWRBseAsx9xqhw/exec');
+    const url = new URL(WEB_APP_URL);
     if (url.origin !== 'https://script.google.com' ||
         !/^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname) || url.search || url.hash) {
       throw new Error('Alamat Apps Script belum tersedia.');
@@ -494,11 +501,29 @@ function connectBridge() {
     url.searchParams.set('bridge', channel);
     return new Promise((resolve, reject) => {
       const frame = document.createElement('iframe');
-      frame.hidden = true;
+      frame.className = 'bridge-frame';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.loading = 'eager';
       frame.title = 'Sambungan Google Apps Script';
       const pending = new Map();
       let target;
       let origin;
+      let closed = false;
+      function close(error) {
+        if (closed) return;
+        closed = true;
+        bridgeConnection = undefined;
+        clearTimeout(timeout);
+        window.removeEventListener('message', listen);
+        frame.remove();
+        pending.forEach(({ fail, expiry }) => {
+          clearTimeout(expiry);
+          fail(error);
+        });
+        pending.clear();
+        reject(error);
+      }
       function listen(event) {
         const data = event.data;
         if (!data || data.channel !== channel) return;
@@ -511,10 +536,13 @@ function connectBridge() {
           origin = event.origin;
           clearTimeout(timeout);
           resolve((method, args) => new Promise((ok, fail) => {
+            if (closed) {
+              fail(new Error('Koneksi Apps Script terputus. Coba sambungkan kembali.'));
+              return;
+            }
             const id = crypto.randomUUID();
             const expiry = setTimeout(() => {
-              pending.delete(id);
-              fail(new Error('Koneksi Apps Script tidak merespons. Coba lagi.'));
+              close(new Error('Koneksi Apps Script tidak merespons. Coba sambungkan kembali.'));
             }, 30000);
             pending.set(id, { ok, fail, expiry });
             target.postMessage({ channel, id, method, args }, origin);
@@ -529,10 +557,8 @@ function connectBridge() {
         else ok(data.value);
       }
       const timeout = setTimeout(() => {
-        window.removeEventListener('message', listen);
-        frame.remove();
-        reject(new Error('Apps Script tidak merespons. Muat ulang halaman atau minta guru memeriksa deployment Web App.'));
-      }, 11000);
+        close(new Error('Apps Script tidak merespons. Periksa koneksi dan coba sambungkan kembali.'));
+      }, 23000);
       window.addEventListener('message', listen);
       frame.src = url.href;
       document.body.append(frame);
@@ -566,12 +592,16 @@ const rpc = (method, ...args) => {
   });
 };
 
+function networkError(error) {
+  return /network|server error|temporar|quota|too many|lock|try again|koneksi|merespons/i.test(errorText(error));
+}
+
 async function retryRpc(method, ...args) {
   for (let i = 0; ; i++) {
     try {
       return await rpc(method, ...args);
     } catch (error) {
-      if (i >= 2 || !/network|server error|temporar|quota|too many|lock|try again|koneksi/i.test(errorText(error))) throw error;
+      if (i >= 1 || !networkError(error)) throw error;
       await new Promise(resolve => setTimeout(resolve, (i + 1) * 750 + Math.random() * 650));
     }
   }
@@ -631,7 +661,7 @@ async function loadRoster() {
   message('entry-error', '');
   fillSelect(select, 'Memuat nama…', []);
   try {
-    const choices = await rpc('daftarNama', kelas, ACCESS);
+    const choices = await retryRpc('daftarNama', kelas, ACCESS);
     if (version !== rosterRequest) return;
     fillSelect(select, choices.length ? 'Pilih nama siswa' : 'Daftar siswa kosong', choices);
     select.disabled = !choices.length;
@@ -845,7 +875,7 @@ async function submitAnswers() {
     if (info.status !== 'Terkirim') throw new Error('Pengiriman belum dikonfirmasi oleh Apps Script.');
     receipt(info);
   } catch (error) {
-    message('exam-error', errorText(error) + ' Tekan Kirim ulang.');
+    message('exam-error', errorText(error) + ' Jawaban masih ada di halaman ini. Tekan Kirim ulang.');
     $('save-status').textContent = 'Pengiriman belum dikonfirmasi';
     $('finish-open').lastChild.textContent = ' Kirim ulang';
     $('exam-error').scrollIntoView({ block: 'nearest' });
@@ -866,7 +896,7 @@ function receipt(info) {
   $('receipt-title').focus();
 }
 
-async function init() {
+function init() {
   $('class-select').addEventListener('change', loadRoster);
   $('name-select').addEventListener('change', () => { $('start').disabled = !$('name-select').value; });
   $('login-form').addEventListener('submit', start);
@@ -888,7 +918,20 @@ async function init() {
     button.addEventListener('click', () => jump(i));
     $('numbers').append(button);
   }
+  $('retry-connection').addEventListener('click', loadSettings);
+  loadSettings();
+}
+
+async function loadSettings() {
   const hasAccess = Boolean(ACCESS) || typeof demoRpc === 'function';
+  $('class-select').disabled = true;
+  $('name-select').disabled = true;
+  $('start').disabled = true;
+  fillSelect($('class-select'), 'Memuat kelas…', []);
+  fillSelect($('name-select'), 'Pilih kelas terlebih dahulu', []);
+  message('entry-error', '');
+  visible('connection-actions', false);
+  visible('direct-app', false);
   try {
     if (!hasAccess) throw new Error('Buka tautan asesmen lengkap dari menu CBT Numerasi → Tautan siswa.');
     settings = await rpc('pengaturan', ACCESS);
@@ -907,6 +950,15 @@ async function init() {
       fillSelect($('class-select'), hasAccess ? 'Kelas belum tersedia' : 'Tautan siswa diperlukan', []);
     }
     message('entry-error', errorText(error));
+    if (hasAccess && networkError(error)) {
+      visible('connection-actions', true);
+      if (typeof google === 'undefined' && !readLocal()?.token && /^[a-f0-9-]{36}$/.test(ACCESS)) {
+        const url = new URL(WEB_APP_URL);
+        url.searchParams.set('akses', ACCESS);
+        $('direct-app').href = url.href;
+        visible('direct-app', true);
+      }
+    }
   }
 }
 
