@@ -897,6 +897,14 @@ function init() {
     button.addEventListener('click', () => jump(i));
     $('numbers').append(button);
   }
+  if (LOCAL_MODE) window.addEventListener('pageshow', event => {
+    if (!event.persisted || !submitting || $('exam').hidden) return;
+    submitting = false;
+    $('finish-open').disabled = false;
+    $('finish-open').lastChild.textContent = ' Kirim ulang';
+    $('save-status').textContent = 'Pengiriman belum dikonfirmasi';
+    renderQuestion(false);
+  });
   $('retry-connection').addEventListener('click', loadSettings);
   loadSettings();
 }
