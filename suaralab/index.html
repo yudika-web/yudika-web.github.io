@@ -20,6 +20,8 @@ footer{text-align:center;color:#7c7973;font-size:12px;margin:20px 0 32px}dialog{
 .grid>*{min-width:0}.grid{grid-template-columns:minmax(0,1.65fr) minmax(325px,1fr)}
 #bio{margin:10px 0 0;line-height:1.5;font-size:13px}#bio small{display:block}#bio button{color:#b9441b;padding:6px 0}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+#hint{margin-top:10px;order:4}#device{align-self:flex-start;padding-left:0;order:5}#msg{order:6}
+@media(max-width:420px){.actions button{padding:8px;font-size:12px!important;gap:5px}.actions{gap:6px}}
 </style>
 <header><nav>
 <b class="brand"><span class="logo" data-i="wave"></span>SuaraLab</b>
@@ -36,7 +38,9 @@ footer{text-align:center;color:#7c7973;font-size:12px;margin:20px 0 32px}dialog{
 <div class="box"><textarea maxlength="3000" id="script" aria-label="Naskah" placeholder="Ketik atau tempel naskahmu di sini…"></textarea>
 <div class="row"><small id="count">0 / 3.000 karakter</small><button class="ghost end" id="clear" aria-label="Kosongkan naskah" data-i="trash"></button></div></div>
 <div class="tools"><small>Sisipkan ekspresi</small><button data-tag="...">+ Jeda</button><button data-tag="[laughs]">+ Tawa</button><button data-tag="[sighs]">+ Hela napas</button><button data-tag="[whispers]">+ Bisik</button></div>
-<div class="actions row"><button id="preview" data-i="play" title="Gunakan suara bawaan perangkat">Pratinjau</button><button class="primary" id="generate" data-i="wave">Buat Suara</button></div>
+<div class="actions row"><button id="preview" data-i="play" title="Dengarkan karakter melalui Gemini">Pratinjau AI</button><button class="primary" id="generate" data-i="wave">Buat Suara</button></div>
+<small id="hint">Pratinjau AI memakai kuota Gemini untuk 180 karakter pertama atau contoh dialog jika naskah kosong.</small>
+<button class="ghost" id="device">Baca tanpa AI · suara perangkat</button>
 <p role="status" id="msg"></p>
 </section>
 <section>
@@ -54,7 +58,7 @@ footer{text-align:center;color:#7c7973;font-size:12px;margin:20px 0 32px}dialog{
 <div class="row track"><button class="play" disabled aria-label="Putar" id="play" data-i="play"></button><small id="elapsed">0:00</small><canvas id="wave" role="slider" aria-label="Posisi audio" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas><small id="duration">0:00</small></div>
 <audio id="audio"></audio></section></div>
 <div id="archive" hidden><div class="head"><h1>Riwayat</h1><p>Sepuluh hasil terakhir disimpan di perangkat ini.</p></div><div id="list"></div></div>
-<footer>Pratinjau memakai suara perangkat · Sintesis AI menggunakan Google Gemini</footer>
+<footer>Pratinjau AI dan Buat Suara menggunakan Google Gemini</footer>
 </main>
 <dialog id="keys"><div class="row"><h2 data-i="key">Kunci API Gemini</h2><button class="end ghost" data-close>Tutup</button></div>
 <p>Google Gemini terdaftar di <a href="https://tokengratis.id/gratis/audio" target="_blank" rel="noopener">TokenGratis</a>. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Buat kunci di Google AI Studio</a>.</p>
@@ -508,6 +512,112 @@ const characters={
 };
 const voices={Sulafat:'Hangat',Kore:'Tegas',Puck:'Ceria',Zephyr:'Cerah',Charon:'Informatif',Fenrir:'Bersemangat',Aoede:'Santai',Algenib:'Serak',Achird:'Ramah',Gacrux:'Dewasa'};
 const voice=el('voice'),scriptBox=el('script'),rate=el('rate'),styleBox=el('style'),audio=el('audio'),wave=el('wave'),msg=t=>el('msg').textContent=t;
+const auditions={
+ "Raka Pratama": [
+  "Malam itu, lampu lorong rumah tua tersebut tiba-tiba berkedip, tepat sebelum langkah kaki terdengar dari lantai atas.",
+  "Adult Indonesian male narrator in his early 30s with a warm, steady baritone voice, intimate close-mic clarity, crisp Indonesian articulation, and calm engaging storytelling cadence."
+ ],
+ "Bima Wijaya": [
+  "Selamat malam pemirsa, berikut kami sampaikan laporan utama mengenai perkembangan teknologi suara di Indonesia hari ini.",
+  "Authoritative Indonesian adult male broadcast anchor in his late 30s with a deep resonant chest voice, crisp formal Indonesian diction, confident steady projection, and poised cadence."
+ ],
+ "Dimas Aditya": [
+  "Halo semuanya, balik lagi bareng aku di obrolan santai malam ini. Siapin kopi dulu ya, soalnya topik kita seru banget.",
+  "Friendly Indonesian young adult male podcast host in his late 20s with a natural warm conversational voice, relaxed smile in tone, lively Indonesian inflection, and effortless natural pacing."
+ ],
+ "Nadia Kusuma": [
+  "Setiap sudut nusantara menyimpan cerita yang diwariskan turun-temurun, menyatukan tradisi lama dengan kehidupan masa kini.",
+  "Clear, articulate Indonesian adult woman in her early 30s with a poised, warm documentary narrator voice, smooth studio clarity, and graceful natural Indonesian intonation."
+ ],
+ "Larasati": [
+  "Tarik napas perlahan, lepaskan semua lelah hari ini, dan biarkan pikiranmu beristirahat dengan tenang.",
+  "Gentle, soothing Indonesian adult woman in her mid-30s with a soft, warm, velvety voice, unhurried calming rhythm, delicate breathy closeness, and comforting Indonesian delivery."
+ ],
+ "Sinta Maharani": [
+  "Kini semua urusan harianmu jadi jauh lebih praktis, cepat, dan menyenangkan hanya dalam satu sentuhan saja!",
+  "Bright, confident, energetic Indonesian adult female commercial presenter in her late 20s with upbeat vocal clarity, lively melodic expressiveness, and crisp persuasive articulation."
+ ],
+ "Reza Mahendra": [
+  "Eh seriusan kamu belum denger cerita soal ruang musik sekolah? Sini deh, aku ceritain dari awal!",
+  "Lively 16-year-old Indonesian teenage boy with a youthful, slightly higher light voice, energetic friendly teenage cadence, natural casual Indonesian phrasing, and expressive enthusiasm."
+ ],
+ "Fajar Nugroho": [
+  "Awalnya aku mengira surat tanpa nama itu cuma lelucon teman sekelas, sampai aku melihat tanggal di bagian bawahnya.",
+  "Calm, sincere 17-year-old Indonesian teenage boy with a soft youthful tone, natural thoughtful pace, authentic Indonesian high-school student voice, understated and genuine."
+ ],
+ "Bagas Prakoso": [
+  "Jangan mundur sekarang! Kita sudah sampai sejauh ini, jadi ayo kita cari tahu apa yang sebenarnya disembunyikan di balik gerbang itu.",
+  "Bold, spirited 18-year-old Indonesian teenage young man with an energetic youthful tone, determined heroic cadence, clear Indonesian speech, and strong emotional drive."
+ ],
+ "Alya Kirana": [
+  "Wah, akhirnya liburan semester dimulai juga! Kamu sudah punya rencana mau pergi ke mana minggu ini?",
+  "Cheerful 16-year-old Indonesian teenage girl with a bright, youthful, expressive voice, natural teenage Indonesian intonation, lively tempo, and warm friendly energy."
+ ],
+ "Putri Ayuningtyas": [
+  "Sebenarnya aku agak takut masuk ke gedung tua itu... tapi kalau kamu ikut di sampingku, aku rasa aku bisa mencoba.",
+  "Gentle, sweet 15-year-old Indonesian teenage girl with a soft delicate youthful voice, tender emotional inflection, slightly shy natural phrasing, and light breathy clarity."
+ ],
+ "Tasya Ramadhani": [
+  "Tunggu sebentar, coba perhatikan peta ini baik-baik. Kalau hitungan kita benar, pintu keluarnya ada di sisi utara.",
+  "Sharp, confident 17-year-old Indonesian teenage girl with a clear, crisp youthful voice, smart articulate Indonesian delivery, lively focus, and decisive natural rhythm."
+ ],
+ "Rafi": [
+  "Kakak, lihat deh! Di balik semak-semak itu ada kucing kecil warna oranye, boleh enggak kita kasih makan?",
+  "Playful, innocent 8-year-old Indonesian young boy with a high, light childlike voice, bright cheerful curiosity, bouncy natural kid rhythm, and innocent Indonesian articulation."
+ ],
+ "Dito": [
+  "Ibu, kenapa bintang di langit cuma muncul kalau malam hari? Siang-siang mereka sembunyi di mana ya?",
+  "Sweet, innocent 7-year-old Indonesian little boy with a soft high childlike voice, gentle curious questioning tone, pure innocent pacing, and clear simple Indonesian delivery."
+ ],
+ "Kiki": [
+  "Tenang aja, aku sudah bawa senter super terang! Kalau ada monster keluar, pasti langsung lari ketakutan!",
+  "Mischievous, animated 9-year-old Indonesian boy with a bright high-pitched energetic child voice, playful comic timing, vivid cartoon-like natural expressiveness, and lively Indonesian cadence."
+ ],
+ "Lala": [
+  "Hore! Hari ini kita mau bikin kue stroberi bareng nenek! Aku bagian yang menghias krimnya ya!",
+  "Cheerful, sweet 7-year-old Indonesian little girl with a light, high, bright childlike voice, joyful innocent enthusiasm, playful melody, and clear natural Indonesian child speech."
+ ],
+ "Mika": [
+  "Kakak... boneka kelinciku tertinggal di ruang tamu. Boleh tolong temani aku mengambilnya sebentar?",
+  "Tiny, gentle, shy 6-year-old Indonesian little girl with a delicate soft high childlike voice, quiet innocent cadence, tender hesitations, and sweet childlike Indonesian pronunciation."
+ ],
+ "Nia": [
+  "Tahu enggak, tadi di sekolah aku berhasil menjawab semua teka-teki sains dari Bu Guru dengan benar lho!",
+  "Bright, clever 9-year-old Indonesian girl with a crisp high childlike voice, enthusiastic talkative rhythm, clear sparkling diction, and cheerful Indonesian expression."
+ ],
+ "Pak Sastro": [
+  "Duduklah dulu, Nak. Ada cerita dari dua puluh tahun silam yang sebaiknya kamu ketahui sebelum melangkah lebih jauh.",
+  "Wise 72-year-old Indonesian elderly grandfather with a weathered, slightly raspy deep warm voice, unhurried thoughtful storytelling pace, gentle pauses for breath, and dignified Indonesian cadence."
+ ],
+ "Eyang Darma": [
+  "Wah, cucu Eyang sudah datang! Ayo masuk, tadi Eyang sudah menyeduh teh hangat dan menyiapkan pisang goreng kesukaanmu.",
+  "Kind-hearted 76-year-old Indonesian grandfather with a soft, warm, slightly aged gentle voice, affectionate smiling tone, slow comfortable rhythm, and warm Indonesian grandfatherly speech."
+ ],
+ "Mbah Harjo": [
+  "Sudah berkali-kali Mbah ingatkan... jangan pernah membuka pintu di ujung lorong itu setelah matahari terbenam.",
+  "Very elderly 80-year-old Indonesian village elder man with a gravelly, dry, weathered deep voice, slow ominous warning cadence, subtle aged tremor, and grave serious Indonesian phrasing."
+ ],
+ "Ibu Ratna": [
+  "Jangan terburu-buru dalam hidup, Nak. Segala sesuatu yang baik selalu membutuhkan kesabaran dan hati yang lapang.",
+  "Warm, loving 70-year-old Indonesian grandmother with a soft, mellow, gently aged female voice, tender unhurried rhythm, comforting warmth, and natural maternal Indonesian phrasing."
+ ],
+ "Eyang Sari": [
+  "Rumah ini telah berdiri lebih dari setengah abad, dan setiap aturan di dalamnya dibuat bukan tanpa alasan.",
+  "Dignified, firm 74-year-old Indonesian elderly woman with a mature, lower-pitched composed voice, measured authoritative pace, subtle aged texture, and refined Indonesian diction."
+ ],
+ "Mbah Wati": [
+  "Dulu, di halaman depan ini sering terdengar tawa anak-anak bermain... sekarang hanya tinggal angin sore yang lewat.",
+  "Frail, elderly 82-year-old Indonesian grandmother with a quiet, slightly trembling, fragile aged voice, slow nostalgic pacing, soft breathy phrasing, and deeply emotional Indonesian delivery."
+ ],
+ "Bayangan Malam": [
+  "Kenapa... kamu datang kembali ke tempat ini? <breath> Pintu itu... tidak seharusnya pernah dibuka lagi...",
+  "Spine-chilling, eerie ghostly male apparition speaking Indonesian in a very deep, cold, hollow, raspy whispered voice. Extremely slow haunting pacing with unnatural ominous pauses, dark menacing breathiness, and terrifying horror movie presence."
+ ],
+ "Sosok Lirih": [
+  "Tolong... jangan tinggalkan aku sendirian di lorong gelap ini... <breath> Apakah kamu bisa mendengarku?",
+  "Haunting, eerie ghostly female spirit speaking Indonesian in a chilling, hollow, breathy whisper. Slow, floating, sorrowful yet terrifying supernatural cadence, fragile shivering voice with ghostly sighs and dark atmospheric suspense."
+ ]
+};
 const groups=new Map();
 function addVoice(group,name,label){
  if(!groups.has(group)){
@@ -533,23 +643,59 @@ el('clear').onclick=()=>{scriptBox.value='';count();scriptBox.focus()};
 document.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{const t=' '+b.dataset.tag+' ';if(scriptBox.value.length+t.length<=3000){scriptBox.setRangeText(t,scriptBox.selectionStart,scriptBox.selectionEnd,'end');count();scriptBox.focus()}});
 rate.oninput=()=>el('speed').textContent=(+rate.value).toFixed(1)+'×';
 function detach(){profile='';el('sample').innerHTML=icon('upload')+'Gunakan sampel suara';el('file').value='';el('file').onchange()}
-voice.onchange=()=>{detach();describe();msg("");el('voice').previousElementSibling.style.filter='hue-rotate('+voice.selectedIndex*39+'deg)'};
+voice.onchange=()=>{stop();detach();describe();msg("");el('voice').previousElementSibling.style.filter='hue-rotate('+voice.selectedIndex*39+'deg)'};
 el('reset').onclick=()=>{rate.value=1;rate.oninput();voice.selectedIndex=styleBox.selectedIndex=0;voice.onchange();msg('')};
 el('api').onclick=()=>{el('key').value=key;el('keys').showModal()};
 el('keys').onclose=()=>el('key').value='';
-el('save').onclick=()=>{key=el('key').value.trim();el('keys').close();el('api').innerHTML=icon('key')+(key?'API tersimpan':'Kunci API');msg('')};
+el('save').onclick=()=>{stop();previews.clear();key=el('key').value.trim();el('keys').close();el('api').innerHTML=icon('key')+(key?'API tersimpan':'Kunci API');msg('')};
 el('forget').onclick=()=>{el('key').value='';el('save').click()};
 function valid(){if(scriptBox.value.trim())return true;msg('Isi naskah terlebih dahulu.');scriptBox.focus()}
-function stop(){if(speaking)window.speechSynthesis.cancel();speaking=false;el('preview').innerHTML=icon('play')+'Pratinjau'}
-el('preview').onclick=()=>{
+const previews=new Map(),audition=new Audio(),previewButton=el('preview');
+let serial=0,playingURL='',pending=false,controller;
+function settings(text){
+ return {text,voice:voice.value,style:styleBox.value,rate:rate.value,profile,model:el('model').value}
+}
+function stop(){
+ serial++;controller?.abort();controller=null;pending=false;audition.pause();audition.removeAttribute('src');
+ if(playingURL)URL.revokeObjectURL(playingURL);
+ playingURL='';previewButton.innerHTML=icon('play')+'Pratinjau AI';
+ if(speaking)window.speechSynthesis.cancel();speaking=false;el('device').textContent='Baca tanpa AI · suara perangkat'}
+audition.onended=()=>{stop();msg('Pratinjau selesai. Putar ulang tanpa permintaan baru selama audio masih tersimpan di tab ini.')};
+for(const field of [scriptBox,styleBox,rate])field.addEventListener('input',()=>{if(pending||playingURL){stop();msg('')}});
+previewButton.onclick=async()=>{
+ if(playingURL||pending){stop();msg('');return}
+ if(!key){msg('Masukkan kunci Gemini, lalu tekan Pratinjau AI lagi.');return el('api').click()}
+ stop();audio.pause();
+ const id=serial,raw=scriptBox.value.trim()||auditions[voice.value]?.[0]||'Halo, ini contoh suara yang kamu pilih. Selamat datang di studio suara.';
+ const text=Array.from(raw).slice(0,180).join('').trim(),x=settings(text),cacheKey=JSON.stringify(x);
+ pending=true;previewButton.textContent='Batalkan';
+ try{
+  let clip=previews.get(cacheKey);
+  if(!clip){
+   msg('Menyiapkan pratinjau '+x.voice+'…');
+   controller=new AbortController();clip=await synth(x,controller.signal);
+   if(id!==serial)return;
+   if(previews.size>=30)previews.delete(previews.keys().next().value);
+   previews.set(cacheKey,clip)
+  }
+  playingURL=URL.createObjectURL(clip);audition.src=playingURL;
+  previewButton.textContent='Hentikan';pending=false;
+  msg('Pratinjau '+x.voice+' · '+text);
+  await audition.play()
+ }catch(e){
+  if(id!==serial)return;
+  stop();msg(e.name==='NotAllowedError'?'Tekan Pratinjau AI lagi untuk memutar audio yang sudah siap.':errorText(e))
+ }
+};
+el('device').onclick=()=>{
  if(speaking)return stop();if(!valid())return;
  if(!window.speechSynthesis)return msg('Pratinjau suara tidak tersedia di peramban ini.');
- audio.pause();const u=new SpeechSynthesisUtterance(scriptBox.value.replace(/\[.*?\]/g,''));u.lang='id-ID';u.pitch=2**((characters[voice.value]?.eq[0]||0)/12);u.rate=+rate.value;
+ stop();audio.pause();const u=new SpeechSynthesisUtterance(scriptBox.value.replace(/\[.*?\]/g,''));u.lang='id-ID';u.pitch=2**((characters[voice.value]?.eq[0]||0)/12);u.rate=+rate.value;
  u.onend=stop;u.onerror=()=>{if(speaking)msg('Suara perangkat tidak tersedia. Coba peramban lain.');stop()};
- speaking=true;el('preview').textContent='Hentikan';msg('Pratinjau menggunakan suara perangkat, tanpa karakter Gemini.');speechSynthesis.speak(u)
+ speaking=true;el('device').textContent='Hentikan suara perangkat';msg('Suara perangkat tidak menggunakan karakter Gemini.');speechSynthesis.speak(u)
 };
-async function google(path,body){
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/'+path,{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});
+async function google(path,body,signal){
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/'+path,{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(120000)]):AbortSignal.timeout(120000)});
  if(!r.ok)throw Error(({400:'Periksa kunci, model, atau format masukan.',401:'Kunci API tidak valid.',403:'Akses API ditolak. Periksa izin kunci dan wilayah.',404:'Model tidak tersedia. Coba model lain di Kunci API.',429:'Kuota atau batas permintaan tercapai. Coba lagi nanti.'})[r.status]||'Layanan Gemini gagal ('+r.status+').');
  return r.json()
 }
@@ -622,17 +768,17 @@ async function calibrate(blob,settings){
  for(let i=0;i<out.length;i++)pcm.setInt16(i*2,Math.round(out[i]*32767*.93/peak),true);
  return wav(new Uint8Array(pcm.buffer))
 }
-async function synth(x){
+async function synth(x,signal){
  const p=characters[x.voice],base=p?.base||x.voice;
- const character=p?'Perankan '+p.role+' ('+p.group+', '+p.age+'). Ciri vokal: '+p.tone+'. Gunakan diksi Indonesia yang jelas dan jaga karakter sepanjang bacaan. ':'';
+ const character=p?auditions[x.voice][1]+' Perankan '+p.role+' ('+p.group+', '+p.age+'). Ciri vokal: '+p.tone+'. Gunakan diksi Indonesia yang jelas dan jaga karakter sepanjang bacaan. ':'';
 
  const direction=character+'Bacakan hanya naskah dalam bahasa Indonesia, gaya '+(x.style==='Sesuai Karakter'?(p?.tone||'natural'):x.style)+', kecepatan '+x.rate+' kali normal. '+x.profile;
  let data;
  if(x.model.startsWith('gemini-2.5')){
- const r=await google('models/'+x.model+':generateContent',{contents:[{parts:[{text:direction+'\nNaskah:\n'+x.text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:base}}}}});
+ const r=await google('models/'+x.model+':generateContent',{contents:[{parts:[{text:direction+'\nNaskah:\n'+x.text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:base}}}}},signal);
  data=r.candidates?.[0]?.content?.parts?.find(p=>p.inlineData)?.inlineData.data
  }else{
- const r=await google('interactions',{model:x.model,store:false,input:[{type:'user_input',content:[{type:'text',text:x.text,annotations:[{type:'speech_metadata',style:direction}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:base}]}});
+ const r=await google('interactions',{model:x.model,store:false,input:[{type:'user_input',content:[{type:'text',text:x.text,annotations:[{type:'speech_metadata',style:direction}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:base}]}},signal);
  data=r.steps?.filter(s=>s.type==='model_output').flatMap(s=>s.content).find(c=>c?.type==='audio')?.data
  }
  if(!data)throw Error('Gemini tidak menghasilkan audio. Coba naskah lebih pendek atau model lain.');
@@ -675,9 +821,9 @@ async function records(action,value){
 el('generate').onclick=async()=>{
  if(!valid())return;if(!key)return el('api').click();
  stop();audio.pause();const b=el('generate');b.disabled=true;b.textContent='Membuat suara…';msg('');
- const x={id:Date.now(),text:scriptBox.value.trim(),voice:voice.value,style:styleBox.value,rate:rate.value,profile,model:el('model').value};
- try{x.blob=await synth(x);await show(x);try{await records('put',x)}catch{msg('Audio siap diunduh, tetapi riwayat gagal disimpan.')}}
- catch(e){msg(errorText(e))}finally{b.disabled=false;b.innerHTML=icon('wave')+'Buat Suara'}
+ const request=settings(scriptBox.value.trim()),x={id:Date.now(),...request};previewButton.disabled=true;el('device').disabled=true;
+ try{x.blob=previews.get(JSON.stringify(request))||await synth(x);await show(x);try{await records('put',x)}catch{msg('Audio siap diunduh, tetapi riwayat gagal disimpan.')}}
+ catch(e){msg(errorText(e))}finally{previewButton.disabled=false;el('device').disabled=false;b.disabled=false;b.innerHTML=icon('wave')+'Buat Suara'}
 };
 function tab(history){
  el('archive').hidden=!history;el('workspace').hidden=history;el('studio').classList.toggle('active',!history);el('historyBtn').classList.toggle('active',history);draw()
