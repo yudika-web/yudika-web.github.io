@@ -22,6 +22,14 @@ footer{text-align:center;color:#7c7973;font-size:12px;margin:20px 0 32px}dialog{
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
 #hint{margin-top:10px;order:4}#device{align-self:flex-start;padding-left:0;order:5}#msg{order:6}
 @media(max-width:420px){.actions button{padding:8px;font-size:12px!important;gap:5px}.actions{gap:6px}}
+#remember{margin:0;accent-color:#e74f22;width:17px;height:17px}
+#keys{max-height:92dvh}#keys small{display:block}#keys p{font-size:13px}
+#lookup{position:relative}#find{width:100%;padding:12px 14px}#results{max-height:235px;overflow:auto;margin:6px 0;border:1px solid var(--border);border-radius:10px;background:white}
+#results button{display:block;text-align:left;width:100%;white-space:normal;border:none;border-radius:0;padding:10px 12px;border-bottom:1px solid #eee}
+#results button:hover,#results button:focus{background:#fff1e9}#results small{display:block;font-weight:400}
+#categories{gap:6px;margin:9px 0;flex-wrap:wrap}#categories button{border-radius:20px;padding:7px 10px;font-size:12px}
+#categories button[aria-pressed=true]{background:#262421;color:white;border-color:#262421}
+#matches{display:block;margin:6px 0}#keys label.row{white-space:normal}
 </style>
 <header><nav>
 <b class="brand"><span class="logo" data-i="wave"></span>SuaraLab</b>
@@ -45,7 +53,12 @@ footer{text-align:center;color:#7c7973;font-size:12px;margin:20px 0 32px}dialog{
 </section>
 <section>
 <div class="row"><h2 data-i="settings">Pengaturan Suara</h2><button class="ghost end" id="reset" data-i="reset">Reset</button></div>
-<label for="voice">Karakter suara</label>
+<label for="find">Cari karakter suara</label>
+<div id="lookup">
+<input type="search" id="find" placeholder="Cari nama, peran, atau ciri suara…" autocomplete="off" aria-controls="results">
+<div id="categories" class="row"><button data-filter="">Semua</button><button data-filter="hantu">Hantu</button><button data-filter="anak">Anak</button><button data-filter="lansia">Lansia</button></div>
+<small id="matches" role="status"></small><div id="results" hidden></div></div>
+<label for="voice">Karakter terpilih</label>
 <div class="voice"><span class="orb"></span><select id="voice"></select></div>
 <div id="bio" aria-live="polite"></div><button class="sample" data-i="upload" id="sample">Gunakan sampel suara</button>
 <label for="style">Gaya penyampaian</label><select id="style"><option>Sesuai Karakter</option><option>Dramatis</option><option>Narasi Tenang</option><option>Hangat</option><option>Profesional</option><option>Antusias</option><option>Natural</option><option>Ramah dan hangat</option><option>Narasi dokumenter</option><option>Formal</option><option>Ceria dan antusias</option><option>Tenang</option></select>
@@ -64,7 +77,9 @@ footer{text-align:center;color:#7c7973;font-size:12px;margin:20px 0 32px}dialog{
 <p>Google Gemini terdaftar di <a href="https://tokengratis.id/gratis/audio" target="_blank" rel="noopener">TokenGratis</a>. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Buat kunci di Google AI Studio</a>.</p>
 <input id="key" type="password" placeholder="Masukkan kunci API" aria-label="Kunci API" autocomplete="off">
 <label for="model">Model suara</label><select id="model"><option>gemini-3.8-flash-tts</option><option>gemini-3.8-flash-lite-tts</option><option>gemini-3.1-flash-tts</option><option>gemini-2.5-flash-preview-tts</option></select>
-<p>Kunci hanya ada di memori halaman sampai dimuat ulang. Naskah atau sampel yang dianalisis dikirim langsung ke Google. Kuota dan biaya mengikuti akunmu.</p>
+<label class="row"><input type="checkbox" id="remember">Ingat kunci di perangkat ini</label>
+<small>Gunakan hanya di perangkat pribadi. Kunci yang disimpan bisa dipakai tab lain dan halaman lain di domain ini. Tanpa centang, kunci hanya aktif di tab ini sampai dimuat ulang.</small>
+<p>Naskah atau sampel yang dianalisis dikirim langsung ke Google. Kuota dan biaya mengikuti akunmu.</p>
 <button id="save" class="primary">Terapkan</button><button id="forget" class="ghost">Hapus kunci</button></dialog>
 <dialog id="samples"><div class="row"><h2>Sampel suara</h2><button class="end ghost" data-close>Tutup</button></div>
 <p>Gemini akan memilih karakter terdekat dan meniru gaya bicara dari sampel. Identitas suara tidak disalin persis.</p>
@@ -618,6 +633,46 @@ const auditions={
   "Haunting, eerie ghostly female spirit speaking Indonesian in a chilling, hollow, breathy whisper. Slow, floating, sorrowful yet terrifying supernatural cadence, fragile shivering voice with ghostly sighs and dark atmospheric suspense."
  ]
 };
+const additionalProfiles=[
+["Arga Senja", "Pria Dewasa", "41 tahun", "Narator alam", "Charon", "Bariton luas, perlahan, kagum", [-1.0, -1.0, 2.0, 1.0, 1.0, 40.0, 0.0], "Di balik kabut pagi, seekor elang mulai membentangkan sayapnya."],
+["Yusuf Ramli", "Pria Dewasa", "35 tahun", "Guru sains", "Achird", "Akrab, artikulasi bersih, sabar", [0.0, 0.0, 1.0, 1.0, 2.0, 30.0, 0.0], "Coba dekatkan magnet itu ke serbuk besi. Apa yang kamu lihat?"],
+["Rio Pranata", "Pria Dewasa", "26 tahun", "Komentator olahraga", "Fenrir", "Cepat, meledak di akhir kalimat, lantang", [1.0, 1.0, 1.0, 2.0, 2.0, 42.0, 0.0], "Tinggal tiga detik, satu tembakan lagi, dan bola itu masuk!"],
+["Banyu Aji", "Pria Dewasa", "47 tahun", "Kapten kapal", "Algenib", "Serak rendah, ringkas, penuh komando", [-1.5, -2.0, 3.0, 1.0, 0.0, 45.0, 0.0], "Turunkan layar dan periksa tali di buritan. Badai mendekat."],
+["Reno Wicak", "Pria Dewasa", "29 tahun", "Pemandu wisata", "Puck", "Cair, humor ringan, ritme memantul", [0.2, 1.0, 0.0, 1.0, 1.0, 25.0, 0.0], "Di sebelah kiri ada pasar tua. Jangan lewatkan kue hangatnya!"],
+["Nara Wening", "Perempuan Dewasa", "36 tahun", "Pembaca puisi", "Aoede", "Liris, jeda panjang, napas lembut", [-0.5, -1.0, 1.0, 0.0, 1.0, 30.0, 0.0], "Di jendela kereta, kulihat senja melipat warna terakhirnya."],
+["Ayu Lestari", "Perempuan Dewasa", "31 tahun", "Guru bahasa", "Sulafat", "Sabar, vokal jelas, ramah", [0.0, 0.0, 1.0, 1.0, 2.0, 32.0, 0.0], "Mari kita baca kalimat ini pelan-pelan, lalu temukan kata kerjanya."],
+["Vina Permata", "Perempuan Dewasa", "25 tahun", "Penyiar radio pagi", "Zephyr", "Renyah, akrab, ceria tanpa terburu-buru", [0.5, 1.0, 0.0, 1.0, 2.0, 30.0, 0.0], "Selamat pagi! Lagu berikut ini untuk kamu yang sedang dalam perjalanan."],
+["Dewi Kartika", "Perempuan Dewasa", "44 tahun", "Pemimpin rapat", "Gacrux", "Matang, tegas, tempo terukur", [-0.8, -1.0, 1.0, 2.0, 1.0, 36.0, 0.0], "Sebelum kita mengambil keputusan, mari kita periksa datanya bersama."],
+["Ratih Utami", "Perempuan Dewasa", "33 tahun", "Pemandu relaksasi", "Aoede", "Berbisik hangat, stabil, sangat perlahan", [-0.4, -1.0, 1.0, 0.0, -1.0, 40.0, 0.0], "Tarik napas dengan lembut, lalu biarkan kedua bahumu rileks."],
+["Ilham", "Remaja Laki-laki", "15 tahun", "Penemu muda", "Puck", "Penasaran, spontan, nada naik", [1.1, 2.0, -1.0, 1.0, 2.0, 20.0, 0.0], "Kalau roda kecilnya kita balik, robot ini bisa naik tangga!"],
+["Dea", "Remaja Perempuan", "16 tahun", "Ketua tim debat", "Kore", "Tajam, percaya diri, penekanan ritmis", [0.7, 1.0, 0.0, 2.0, 2.0, 27.0, 0.0], "Satu pertanyaan penting, siapa yang akan merawat taman ini?"],
+["Tomi", "Anak Laki-laki", "8 tahun", "Detektif kecil", "Puck", "Penuh rasa ingin tahu, cepat lalu berbisik", [2.0, 3.0, -2.0, 1.0, 2.0, 20.0, 0.0], "Lihat jejak lumpur itu! Sepertinya ada yang masuk lewat sini."],
+["Pipit", "Anak Perempuan", "8 tahun", "Pendongeng cilik", "Zephyr", "Riang, bernyanyi ringan, imajinatif", [2.3, 3.0, -2.0, 1.0, 2.0, 22.0, 0.0], "Kelinci itu membuka payungnya dan terbang sampai ke bulan!"],
+["Pak Hadi", "Lansia Laki-laki", "68 tahun", "Pensiunan guru", "Charon", "Ramah, jeda berpikir, sedikit parau", [-1.0, -2.0, 2.0, 1.0, -1.0, 35.0, 0.0], "Dulu kami menulis di papan kecil. Masih ingat bunyi kapurnya?"],
+["Nenek Asih", "Lansia Perempuan", "78 tahun", "Penjaga kebun", "Sulafat", "Rapuh, penuh kasih, senyum terdengar", [-1.5, -2.0, 1.0, 1.0, -1.0, 32.0, 0.0], "Ambillah mangga yang paling kuning itu, Nak. Sudah manis sekali."],
+["Atlas", "Fantasi", "Dewasa", "Raksasa penjaga gerbang", "Fenrir", "Menggelegar, suku kata panjang, megah", [-3.0, -4.0, 3.0, 1.0, 0.0, 46.0, 24.0], "Bawa lambang kerajaanmu sebelum gerbang ini kubuka."],
+["Elara", "Fantasi", "Dewasa", "Peri cahaya", "Aoede", "Ringan, melodi mengalun, berkilau", [1.6, 3.0, -1.0, 0.0, 3.0, 20.0, 28.0], "Ikuti cahaya kecil di atas daun itu sampai ke mata air."],
+["Kuntilanak Merah", "Suara Hantu Perempuan", "Entitas Horor", "Horor · Kuntilanak Merah", "Zephyr", "Tawa tipis yang beralih ke bisikan tajam", [2.6, 4.0, -2.0, 1.0, 3.0, 25.0, 82.0], "Kamu sudah menutup semua jendela, tapi aku masih bisa masuk."],
+["Suster Lorong", "Suara Hantu Perempuan", "Entitas Horor", "Horor · Suster Lorong", "Kore", "Datar, klinis, jeda ganjil di antara angka", [-0.8, -1.0, 0.0, 2.0, 2.0, 36.0, 62.0], "Kamar tiga belas. Waktu berkunjungmu sudah habis."],
+["Penunggu Sumur", "Suara Hantu Perempuan", "Entitas Horor", "Horor · Penunggu Sumur", "Gacrux", "Parau, berat, seolah memanggil dari dasar air", [-2.6, -3.0, 3.0, 1.0, -2.0, 43.0, 93.0], "Jangan tarik timbanya dulu. Aku belum sampai ke atas."],
+["Nyai Kabut", "Suara Hantu Perempuan", "Entitas Horor", "Horor · Nyai Kabut", "Sulafat", "Lembut membujuk, perlahan berubah mengancam", [-1.3, -2.0, 2.0, 0.0, 0.0, 40.0, 66.0], "Kemarilah, jalannya aman. Mengapa kakimu gemetar?"],
+["Pengantin Pucat", "Suara Hantu Perempuan", "Entitas Horor", "Horor · Pengantin Pucat", "Aoede", "Isak tertahan, napas terputus, nada turun", [0.2, 1.0, -1.0, 1.0, 1.0, 38.0, 73.0], "Semua tamu sudah pulang. Mengapa kamu belum datang?"],
+["Nenek Gerimis", "Suara Hantu Perempuan", "Entitas Horor", "Horor · Nenek Gerimis", "Gacrux", "Getar tua, serak, desis panjang", [-2.0, -3.0, 2.0, 2.0, -1.0, 36.0, 54.0], "Setiap hujan turun, kursi ini bergerak sendiri."],
+["Cermin Retak", "Suara Hantu Perempuan", "Entitas Horor", "Horor · Cermin Retak", "Kore", "Kaku, suku kata terpisah, mendadak cepat", [1.5, 2.0, -2.0, 2.0, 3.0, 28.0, 87.0], "Kau berkedip dua kali. Aku hanya sekali."],
+["Pelantun Sunyi", "Suara Hantu Perempuan", "Entitas Horor", "Horor · Pelantun Sunyi", "Zephyr", "Lengking halus, lirih seperti lagu nina bobo", [3.1, 4.5, -3.0, 0.0, 2.0, 25.0, 96.0], "Tidurlah sampai pagi. Biar aku yang menjaga pintunya."],
+["Pocong Tua", "Suara Hantu Laki-laki", "Entitas Horor", "Horor · Pocong Tua", "Algenib", "Serak kering, napas pendek tersengal", [-2.0, -3.0, 2.0, 2.0, 0.0, 43.0, 48.0], "Tolong lepaskan simpul ini sebelum matahari terbit."],
+["Genderuwo", "Suara Hantu Laki-laki", "Entitas Horor", "Horor · Genderuwo", "Fenrir", "Geraman bas dalam, tertawa berat, sangat lambat", [-3.8, -5.0, 4.0, 1.0, -2.0, 50.0, 69.0], "Pohon besar ini rumahku. Siapa yang menyuruhmu menebangnya?"],
+["Penjaga Makam", "Suara Hantu Laki-laki", "Entitas Horor", "Horor · Penjaga Makam", "Charon", "Tenang dingin, berjarak, berhenti mendadak", [-1.5, -2.0, 2.0, 1.0, -1.0, 33.0, 56.0], "Satu nama baru muncul di batu itu. Coba baca perlahan."],
+["Masinis Terakhir", "Suara Hantu Laki-laki", "Entitas Horor", "Horor · Masinis Terakhir", "Achird", "Sengau, monoton seperti pengumuman tua", [-0.6, 2.0, -2.0, 3.0, -2.0, 50.0, 78.0], "Perjalanan terakhir akan berangkat dari peron yang sudah ditutup."],
+["Bisikan Loteng", "Suara Hantu Laki-laki", "Entitas Horor", "Horor · Bisikan Loteng", "Puck", "Bisikan gugup, ritme patah, tawa singkat", [1.7, 3.0, -2.0, 1.0, 3.0, 32.0, 58.0], "Jangan menengok ke atas. Aku sedang menghitung langkahmu."],
+["Raja Kegelapan", "Suara Hantu Laki-laki", "Entitas Horor", "Horor · Raja Kegelapan", "Fenrir", "Bergemuruh, angkuh, panjang di akhir kata", [-3.3, -4.0, 3.0, 1.0, 1.0, 49.0, 95.0], "Berlututlah, bahkan bayanganmu kini mematuhi perintahku."],
+["Arwah Nelayan", "Suara Hantu Laki-laki", "Entitas Horor", "Horor · Arwah Nelayan", "Algenib", "Parau kehabisan napas, memanggil dari kejauhan", [-1.9, -2.0, 1.0, 2.0, -2.0, 35.0, 89.0], "Lampu di tengah laut itu bukan kapal. Jangan ikuti cahayanya."],
+["Tamu Tengah Malam", "Suara Hantu Laki-laki", "Entitas Horor", "Horor · Tamu Tengah Malam", "Charon", "Sopan dingin, bisikan dekat, tempo tidak rata", [-1.0, -1.0, 2.0, 1.0, 2.0, 46.0, 37.0], "Permisi, boleh aku masuk? Kuncinya sudah ada di tanganku."]
+];
+for(const [name,group,age,role,base,tone,eq,line] of additionalProfiles){
+ characters[name]={group,age,role,base,tone,eq};
+ auditions[name]=[line,'Gunakan suara '+group+' dengan pembawaan '+tone+'.'];
+}
 const groups=new Map();
 function addVoice(group,name,label){
  if(!groups.has(group)){
@@ -627,6 +682,34 @@ function addVoice(group,name,label){
 }
 for(const [name,p] of Object.entries(characters))addVoice(p.group,name,name);
 for(const [v,s] of Object.entries(voices))addVoice('Suara dasar Gemini',v,v+' · '+s);
+const search=el('find'),results=el('results'),filters=[...document.querySelectorAll('[data-filter]')];
+let category='';
+const catalogue=Object.entries(characters).map(([name,p])=>({name,...p}));
+for(const [name,tone] of Object.entries(voices))catalogue.push({name,tone,group:'Suara dasar Gemini',base:name,role:'Suara dasar',age:''});
+function searchVoices(){
+ const q=search.value.trim().toLowerCase(),terms=q.split(/\s+/);
+ filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===category)));
+ const matches=catalogue.filter(p=>{
+  const group=p.group.toLowerCase();
+  const tags=[p.name,group,p.role,p.age,p.tone,p.base,group.includes('hantu')?'horor seram mistis gema':'',/pria|laki/.test(group)?'pria laki cowok':group.includes('perempuan')?'wanita cewek':''].join(' ').toLowerCase();
+  return group.includes(category)&&terms.every(t=>tags.includes(t))
+ });
+ const active=!!(q||category);
+ el('matches').textContent=active?(matches.length?matches.length+' hasil · pilih untuk menggunakan suara':'Tidak ditemukan. Coba kata lain atau pilih Semua.'):'60 karakter · 18 suara hantu · 10 suara dasar';
+ results.replaceChildren();results.hidden=!active||!matches.length;
+ if(!active)return;
+ for(const p of matches){
+  const btn=document.createElement('button'),desc=document.createElement('small');
+  btn.textContent=p.name;desc.textContent=p.group+' · '+p.tone;btn.append(desc);
+  btn.onclick=()=>{voice.value=p.name;voice.onchange();clearSearch();voice.focus()};
+  results.append(btn)
+ }
+}
+function clearSearch(){category='';search.value='';searchVoices()}
+filters.forEach(b=>b.onclick=()=>{category=b.dataset.filter;if(!category)search.value='';searchVoices()});
+search.oninput=searchVoices;
+search.onkeydown=e=>{if(e.key==='Escape')clearSearch();if(e.key==='Enter')results.firstElementChild?.click();if(e.key==='ArrowDown')results.firstElementChild?.focus()};
+searchVoices();
 function describe(){
  const p=characters[voice.value],bio=el('bio');bio.replaceChildren();
  if(!p)return;
@@ -643,12 +726,74 @@ el('clear').onclick=()=>{scriptBox.value='';count();scriptBox.focus()};
 document.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{const t=' '+b.dataset.tag+' ';if(scriptBox.value.length+t.length<=3000){scriptBox.setRangeText(t,scriptBox.selectionStart,scriptBox.selectionEnd,'end');count();scriptBox.focus()}});
 rate.oninput=()=>el('speed').textContent=(+rate.value).toFixed(1)+'×';
 function detach(){profile='';el('sample').innerHTML=icon('upload')+'Gunakan sampel suara';el('file').value='';el('file').onchange()}
-voice.onchange=()=>{stop();detach();describe();msg("");el('voice').previousElementSibling.style.filter='hue-rotate('+voice.selectedIndex*39+'deg)'};
+voice.onchange=()=>{clearSearch();stop();detach();describe();msg("");el('voice').previousElementSibling.style.filter='hue-rotate('+voice.selectedIndex*39+'deg)'};
 el('reset').onclick=()=>{rate.value=1;rate.oninput();voice.selectedIndex=styleBox.selectedIndex=0;voice.onchange();msg('')};
-el('api').onclick=()=>{el('key').value=key;el('keys').showModal()};
+// Store the encrypted credential and its non-exportable browser key in a separate database.
+let remembered=false,revision=0;
+const syncChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('suaralab-credentials'):null;
+async function credential(action,entry){
+ const db=await new Promise((resolve,reject)=>{
+  const r=indexedDB.open('suaraLabPreferences',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('preferences');
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)
+ });
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('preferences',action==='read'?'readonly':'readwrite'),store=tx.objectStore('preferences');
+   const req=action==='read'?store.get('gemini'):action==='remove'?store.delete('gemini'):store.put(entry,'gemini');
+   tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error)
+  })
+ }finally{db.close()}
+}
+function activate(value,persist){
+ if(key!==value){stop();previews.clear()}
+ key=value;remembered=persist;
+ el('api').innerHTML=icon('key')+(remembered?'API tersimpan':key?'API aktif':'Kunci API');
+ if(el('keys').open){el('key').value=key;el('remember').checked=remembered}
+}
+async function restoreKey(force=false){
+ const version=++revision;
+ try{
+  const item=await credential('read');
+  if(!item){if(version===revision&&(remembered||force))activate('',false);return}
+  const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:item.iv},item.lock,new Uint8Array(item.data));
+  if(version===revision)activate(new TextDecoder().decode(decoded),true)
+ }catch{if(version===revision)msg('Kunci tersimpan tidak dapat dibaca. Masukkan kembali di Kunci API.')}
+}
+function announce(action){
+ syncChannel?.postMessage(action);
+ try{localStorage.setItem('suaralab.sync',action+'-'+Date.now())}catch{}
+}
+if(syncChannel)syncChannel.onmessage=e=>restoreKey(e.data==='forget');
+else window.addEventListener('storage',e=>{if(e.key==='suaralab.sync')restoreKey(e.newValue?.startsWith('forget'))});
+window.addEventListener('pageshow',e=>{if(e.persisted)restoreKey()});
+el('api').onclick=()=>{el('key').value=key;el('remember').checked=remembered;el('keys').showModal()};
 el('keys').onclose=()=>el('key').value='';
-el('save').onclick=()=>{stop();previews.clear();key=el('key').value.trim();el('keys').close();el('api').innerHTML=icon('key')+(key?'API tersimpan':'Kunci API');msg('')};
-el('forget').onclick=()=>{el('key').value='';el('save').click()};
+async function applyKey(forget){
+ const value=forget?'':el('key').value.trim(),persist=!!value&&el('remember').checked;
+ revision++;el('save').disabled=el('forget').disabled=true;
+ let notice='';
+ try{
+  if(persist){
+   const lock=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},lock,new TextEncoder().encode(value));
+   await credential('write',{lock,iv,data});announce('saved');
+   notice='Kunci diingat di profil peramban ini.'
+  }else if(remembered||forget){
+   await credential('remove');announce(forget?'forget':'removed');
+   notice=forget?'Kunci dihapus dari peramban ini.':'Kunci tidak lagi disimpan di perangkat.'
+  }
+  activate(value,persist)
+ }catch{
+  activate(value,false);
+  notice=forget?'Penghapusan dari penyimpanan gagal. Hapus data situs di peramban.':'Penyimpanan gagal. Kunci baru hanya aktif di tab ini. Periksa izin data situs.'
+ }finally{
+  el('save').disabled=el('forget').disabled=false;el('keys').close();msg(notice)
+ }
+}
+el('save').onclick=()=>applyKey(false);
+el('forget').onclick=()=>applyKey(true);
 function valid(){if(scriptBox.value.trim())return true;msg('Isi naskah terlebih dahulu.');scriptBox.focus()}
 const previews=new Map(),audition=new Audio(),previewButton=el('preview');
 let serial=0,playingURL='',pending=false,controller;
@@ -840,5 +985,6 @@ el('historyBtn').onclick=async()=>{
  list.append(card)
  }}catch{list.textContent='Riwayat tidak dapat diakses. Periksa izin penyimpanan peramban.'}
 };
+restoreKey();
 </script>
 </html>
